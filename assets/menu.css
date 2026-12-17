@@ -106,3 +106,6 @@ mark{background:#F6C878;color:inherit;border-radius:3px;padding:0 1px}
 .m-party > div:first-of-type{padding-left:80px}
 .m-party h2{padding-right:0}
 }
+.tag.pop{background:#E9A23B;border-color:#24170F;color:#24170F}
+.m-secnote{margin:-6px 0 6px;font-size:14.5px;line-height:1.45;color:#4A3A2F;max-width:40em}
+.m-item .pr.tbd{white-space:nowrap}

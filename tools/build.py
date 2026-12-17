@@ -29,50 +29,8 @@ PHONE = ph('[PHONE]', 'ph-phone')
 HOURS = ph('[HOURS]')
 
 # ---------------------------------------------------------------- menu data
-# price: '$16' for a real price, None for unknown. img: file in assets/img (no extension).
-# feature=True: big slat card with the dish breaking out. img without feature: 2-up card. No img: text row.
-V, GF, HOT = 'V', 'GF', 'HOT'
-MENU = [
-  ('fajitas', 'Fajitas', [
-    dict(name='Texas Fajitas', desc='Steak, chicken and shrimp, sizzling, with rice, beans, pico and tortillas.', price='$16',
-         img='d-fajitas', alt='Texas Fajitas: steak, chicken and shrimp on a sizzling skillet', feature=True, imgcls='wide'),
-    dict(name='Steak Fajitas', price='$15', est=True, desc='Grilled steak, peppers and onions.'),
-    dict(name='Chicken Fajitas', price='$14', est=True, desc='Grilled chicken, peppers and onions.'),
-    dict(name='Veggie Fajitas', price='$12', est=True, desc='Grilled peppers, onions and mushrooms.', tags=[V]),
-  ]),
-  ('tacos', 'Tacos', [
-    dict(name='Street Tacos', price='$12', est=True, desc='Three tacos, your meat, onion, cilantro and lime.', img='d-steak-tacos', alt='Three steak tacos with onion, cilantro and lime', kw='asada steak'),
-    dict(name='Birria Tacos', price='$14', est=True, desc='Crispy beef tacos with consomé for dipping.', img='d-birria', alt='Birria tacos with a cup of consomé'),
-    dict(name='Single Taco', price='$3.50', est=True, desc='Any meat, corn or flour tortilla.'),
-  ]),
-  ('burritos', 'Burritos', [
-    dict(name='Burrito', price='$11', est=True, desc='Your meat, rice, beans and cheese, grilled.', img='d-burrito', alt='Burrito cut in half, filled with beef, rice, beans and cheese'),
-    dict(name='Chimichanga', price='$12', est=True, desc='Fried burrito with guac, pico and crema.', img='d-chimichanga', alt='Chimichanga topped with guacamole, pico and crema'),
-    dict(name='Burrito Supreme', price='$12', est=True, desc='Smothered in red sauce and melted cheese.'),
-  ]),
-  ('plates', 'Plates', [
-    dict(name='Carne Asada', desc='Grilled steak plate with rice, beans and tortillas.', price='$17', img='steak', alt='Grilled steak', feature=True, kw='steak'),
-    dict(name='Enchiladas', price='$11', est=True, desc='Three in red sauce, with rice and beans.', img='d-enchiladas', alt='Enchiladas in red sauce with rice and beans'),
-    dict(name='Gordita Plate', price='$11', est=True, desc='Stuffed corn pocket, rice and beans.', img='d-gordita', alt='Gordita stuffed with shredded beef, with rice and beans'),
-    dict(name='Pollo Asado', price='$14', est=True, desc='Grilled chicken plate with rice and beans.', kw='chicken'),
-  ]),
-  ('starters', 'Starters', [
-    dict(name='Nachos Supremos', price='$12', est=True, desc='Beef, cheese sauce, jalapeños, crema.', img='d-nachos', alt='Nachos with ground beef, cheese sauce, jalapeños and crema'),
-    dict(name='Quesadilla', price='$11', est=True, desc='Chicken and cheese, with guac and pico.', img='d-quesadilla', alt='Chicken quesadilla with guacamole and pico'),
-    dict(name='Chips & Salsa', price='$4', est=True, desc='Warm chips with the house salsa.', tags=[V]),
-    dict(name='Guacamole', price='$7', est=True, desc='Avocado, onion, tomato, cilantro and lime.', tags=[V, GF]),
-    dict(name='Queso Dip', price='$6', est=True, desc='Melted white cheese dip.', tags=[V], kw='cheese'),
-  ]),
-  ('seafood', 'Seafood', [
-    dict(name='Shrimp & Rice', price='$15', est=True, desc='Sautéed shrimp with peppers and onions over rice.', img='shrimp-bowl', alt='Shrimp and rice in a blue bowl', feature=True, imgcls='tall', kw='camarones'),
-    dict(name='Camarones a la Diabla', price='$16', est=True, desc='Shrimp in a hot red chile sauce.', tags=[HOT], kw='spicy shrimp'),
-  ]),
-  ('drinks', 'Drinks', [
-    dict(name='Margarita', price='$8', est=True, desc='On the rocks or frozen, salt on the rim.', kw='tequila'),
-    dict(name='Mexican Beer', price='$4.50', est=True, desc='[BRANDS ON TAP OR BOTTLED]', kw='cerveza'),
-    dict(name='Horchata', price='$3.50', est=True, desc='Sweet rice and cinnamon drink.', tags=[V]),
-  ]),
-]
+# Lives in tools/menu_data.py (from the DoorDash store, Dec 2026).
+from menu_data import MENU, V, HOT, POP
 
 # ---------------------------------------------------------------- icons
 def icon(path, size=20, sw=2):
@@ -197,8 +155,11 @@ def restaurant_schema(extra=None):
 def esc(s):
     return html.escape(s, quote=False)
 
+TAG_LABEL = {V: 'V', HOT: 'HOT', POP: 'Popular'}
+TAG_CLASS = {V: '', HOT: ' hot', POP: ' pop'}
+
 def tags_html(tags):
-    return ''.join(' <span class="tag%s">%s</span>' % (' hot' if t == HOT else '', t) for t in tags or [])
+    return ''.join(' <span class="tag%s">%s</span>' % (TAG_CLASS[t], TAG_LABEL[t]) for t in tags or [])
 
 def price_badge(p, cls):
     if p:
@@ -224,11 +185,14 @@ def render_card(it):
 
 def render_row(it):
     p = it.get('price')
-    pr = '<span class="pr">%s</span>' % p if p else '<span class="pr tbd">[PRICE]</span>'
+    if p:
+        pr = '<span class="pr">%s</span>' % p
+    else:
+        pr = '<span class="pr tbd">%s</span>' % esc(it.get('pricetext', '[PRICE]'))
     return '<article class="m-item"%s><h3 class="bowl">%s</h3>%s<p><span>%s</span>%s</p></article>' % (
         item_attrs(it), esc(it['name']), pr, esc(it['desc']), tags_html(it.get('tags')))
 
-def render_section(sid, title, items):
+def render_section(sid, title, chip, note, items):
     out, cards, rows = [], [], []
     for it in items:
         if it.get('feature'):
@@ -242,25 +206,24 @@ def render_section(sid, title, items):
     if rows:
         out.append('<div class="m-rows">\n' + '\n'.join(rows) + '\n</div>')
     n = len(items)
-    word = 'drinks' if sid == 'drinks' else 'dishes'
+    word = 'drinks' if sid == 'drinks' else ('dish' if n == 1 else 'dishes')
+    note_html = '<p class="m-secnote">%s</p>\n' % esc(note) if note else ''
     return ('<section class="m-sec" id="%s" aria-labelledby="h-%s">\n<div class="m-sechead"><h2 class="m-h2 bowl" id="h-%s">%s</h2>'
-            '<span class="m-count">%d %s</span></div>\n%s\n</section>') % (sid, sid, sid, title, n, word, '\n'.join(out))
+            '<span class="m-count">%d %s</span></div>\n%s%s\n</section>') % (sid, sid, sid, esc(title), n, word, note_html, '\n'.join(out))
 
 def menu_schema():
     secs = []
-    for sid, title, items in MENU:
+    for sid, title, chip, note, items in MENU:
         mi = []
         for it in items:
             d = {'@type': 'MenuItem', 'name': it['name'], 'description': it['desc']}
-            if it.get('price') and not it.get('est'):
+            if it.get('price'):
                 d['offers'] = {'@type': 'Offer', 'price': it['price'].lstrip('$'), 'priceCurrency': 'USD'}
             if it.get('img'):
                 d['image'] = SITE_URL + '/assets/img/%s.webp' % it['img']
             diets = []
             if V in (it.get('tags') or []):
                 diets.append('https://schema.org/VegetarianDiet')
-            if GF in (it.get('tags') or []):
-                diets.append('https://schema.org/GlutenFreeDiet')
             if diets:
                 d['suitableForDiet'] = diets
             mi.append(d)
@@ -276,10 +239,10 @@ def menu_schema():
 
 def build_menu():
     chips = ''.join('<a class="m-chip%s" href="#%s">%s<small>%d</small></a>' % (' on' if i == 0 else '', sid, t, len(items))
-                    for i, (sid, t, items) in enumerate(MENU))
+                    for i, (sid, title, t, note, items) in enumerate(MENU))
     sections = '\n'.join(render_section(*s) for s in MENU)
     page = head('Menu · El Machete Mexican Bar & Grill · Dandridge, TN',
-                'El Machete menu in Dandridge, TN: sizzling fajitas, street tacos, birria, burritos, enchiladas, seafood and margaritas.',
+                'Full El Machete menu in Dandridge, TN: cheese dip, sizzling fajitas, house specialties like Molcajete and Piña Loca, burritos, enchiladas, mariscos and kids meals.',
                 'menu', '/menu.html', menu_schema())
     page += banner()
     page += f'''<header class="m-bar slat">
@@ -293,18 +256,18 @@ def build_menu():
 </header>
 <div class="m-head">
 <h1 class="m-h1 bowl">Menu</h1>
-<div class="stk m-note">Sample dishes &amp; estimated prices. Full menu soon</div>
+<div class="stk m-note">Prices from DoorDash. In-store may vary</div>
 <p>Mexican food in {CITY}, {REGION}. Call {PHONE} to order for pickup, or get delivery on <a href="{DOORDASH}" {EXT}>DoorDash</a>.</p>
 </div>
 <div class="m-wrap" id="main">
 <aside class="m-side">
-<div class="m-search" role="search"><label class="sr" for="menu-search">Search the menu</label>{icon(I_SEARCH, 18, 2.4)}<input id="menu-search" type="search" placeholder="Search: tacos, shrimp, spicy…" autocomplete="off" enterkeyhint="search"><button class="m-clear" type="button" aria-label="Clear search" hidden>{icon(I_X, 16, 2.6)}</button></div>
+<div class="m-search" role="search"><label class="sr" for="menu-search">Search the menu</label>{icon(I_SEARCH, 18, 2.4)}<input id="menu-search" type="search" placeholder="Search: fajitas, shrimp, kids…" autocomplete="off" enterkeyhint="search"><button class="m-clear" type="button" aria-label="Clear search" hidden>{icon(I_X, 16, 2.6)}</button></div>
 <nav class="m-chips" aria-label="Menu sections">{chips}</nav>
-<p class="m-legend"><span><span class="tag">V</span> Vegetarian</span><span><span class="tag">GF</span> Can be made gluten-free</span><span><span class="tag hot">HOT</span> Spicy</span></p>
+<p class="m-legend"><span><span class="tag">V</span> Vegetarian</span><span><span class="tag pop">Popular</span> Most ordered</span><span><span class="tag hot">HOT</span> Spicy</span></p>
 <p class="sr" id="search-status" role="status" aria-live="polite"></p>
 </aside>
 <main class="m-main">
-<div class="m-empty" hidden><b>Nothing for “<q></q>”</b>Try another word, like <button type="button" class="tag" data-search="taco">taco</button> or <button type="button" class="tag" data-search="shrimp">shrimp</button>, or call {PHONE} and ask.</div>
+<div class="m-empty" hidden><b>Nothing for “<q></q>”</b>Try another word, like <button type="button" class="tag" data-search="fajitas">fajitas</button> or <button type="button" class="tag" data-search="shrimp">shrimp</button>, or call {PHONE} and ask.</div>
 {sections}
 <section class="m-party" id="order">
 <img src="assets/img/salsa.webp" alt="" loading="lazy">
@@ -361,10 +324,10 @@ def build_home():
 <section class="s-fav" id="favorites" aria-labelledby="h-fav">
 <div class="s-favhead"><h2 class="s-h2" id="h-fav">Most ordered</h2><a class="s-more" href="menu.html">Full menu</a></div>
 <div class="s-row">
-{card('steak', 'Grilled steak', '$17', 'Carne Asada', 'Grilled steak plate')}
-{card('shrimp-bowl', 'Shrimp and rice in a blue bowl', '$15', 'Shrimp &amp; Rice', 'Sautéed shrimp, peppers, onions', 'dish-tall')}
-{card('chips-basket', 'Basket of tortilla chips', '$4', 'Chips &amp; Salsa', 'House salsa in a molcajete')}
-{card('chicken', 'Grilled chicken breast', '$14', 'Pollo Asado', 'Grilled chicken plate')}
+{card('d-fajitas', 'Texas Fajitas on a sizzling skillet', '$16', 'Texas Fajitas', 'Steak, chicken and shrimp, sizzling')}
+{card('chicken', 'Grilled chicken', '$14', 'Pollo Loco', 'Chicken under melted cheese')}
+{card('d-chimichanga', 'Chimichanga with white cheese sauce', '$14', 'Chimichangas', 'Fried golden, white cheese sauce')}
+{card('chips-basket', 'Basket of tortilla chips', '$7', 'Cheese Dip', 'Our #1 seller. Bring chips.')}
 </div>
 <p class="s-hint" aria-hidden="true">Swipe for more →</p>
 </section>
