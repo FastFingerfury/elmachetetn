@@ -324,7 +324,7 @@ def build_home():
 <section class="s-fav" id="favorites" aria-labelledby="h-fav">
 <div class="s-favhead"><h2 class="s-h2" id="h-fav">Most ordered</h2><a class="s-more" href="menu.html">Full menu</a></div>
 <div class="s-row">
-{card('d-fajitas', 'Texas Fajitas on a sizzling skillet', '$16', 'Texas Fajitas', 'Steak, chicken and shrimp, sizzling')}
+{card('texas-fajitas-plate', 'Texas Fajitas plate with rice, beans and lettuce', '$16', 'Texas Fajitas', 'Steak, chicken and shrimp, sizzling')}
 {card('chicken', 'Grilled chicken', '$14', 'Pollo Loco', 'Chicken under melted cheese')}
 {card('d-chimichanga', 'Chimichanga with white cheese sauce', '$14', 'Chimichangas', 'Fried golden, white cheese sauce')}
 {card('chips-basket', 'Basket of tortilla chips', '$7', 'Cheese Dip', 'Our #1 seller. Bring chips.')}

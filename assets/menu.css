@@ -109,3 +109,18 @@ mark{background:#F6C878;color:inherit;border-radius:3px;padding:0 1px}
 .tag.pop{background:#E9A23B;border-color:#24170F;color:#24170F}
 .m-secnote{margin:-6px 0 6px;font-size:14.5px;line-height:1.45;color:#4A3A2F;max-width:40em}
 .m-item .pr.tbd{white-space:nowrap}
+/* round plate photos (real dishes) */
+.m-feat .plate{width:200px;top:-70px;right:-24px;transform:rotate(-4deg)}
+@container (min-width: 960px){.m-feat .plate{width:300px;top:-96px;right:-10px}}
+/* size card photos by height so tall plates don't cover the dish name */
+.d-card{padding-top:98px}
+.d-card .d-price{top:30px}
+.d-card img{width:auto;height:120px;max-width:118%;top:-48px}
+.m-feat:has(> .plate){margin-top:84px}
+@container (min-width: 960px){
+.d-card{min-height:250px;padding-top:26px}
+.d-card .d-price{top:auto}
+.d-card img{width:auto;height:165px;max-width:290px;top:-74px;right:-16px;left:auto;transform:rotate(-5deg)}
+.d-card h3,.d-card p{max-width:55%}
+.m-feat:has(> .plate){margin-top:96px}
+}
