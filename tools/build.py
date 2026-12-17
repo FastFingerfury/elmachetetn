@@ -284,7 +284,19 @@ def build_menu():
     return page
 
 # ---------------------------------------------------------------- homepage
-def build_home():
+PHOTO_BAND = '''<section class="s-photo" aria-labelledby="h-photo">
+<div class="s-photo-in">
+<p class="s-photo-kicker">Mariscos</p>
+<h2 class="s-photo-h" id="h-photo">Fresh from the coast</h2>
+<p class="s-photo-p">Camarones a la diabla, aguachile, ceviche and whole fried mojarra.</p>
+<a class="btn btn-c" href="menu.html#seafood">See the seafood</a>
+</div>
+</section>
+'''
+
+def build_home(v='A'):
+    """v='A' is the live homepage. v='B' is the photo concept: Arrachera hero, mariscos photo band, table scene by Find us."""
+    B = v == 'B'
     schema = restaurant_schema({'description': 'Mexican bar and grill in Dandridge, TN: sizzling fajitas, tacos, burritos and margaritas.'})
     page = head('El Machete Mexican Bar & Grill · Dandridge, TN',
                 'Mexican bar & grill at 211 Milestone Commons in Dandridge, TN. Sizzling fajitas, tacos and cold margaritas. Dine in, call for pickup, or get DoorDash delivery.',
@@ -301,7 +313,7 @@ def build_home():
 <a class="s-callpill" href="#call" data-call>{icon(I_PHONE, 18, 2.2)}Call to order</a>
 <button class="s-burger" type="button" data-open-drawer aria-controls="drawer" aria-expanded="false" aria-label="Open menu">{icon(I_BURGER, 22, 2.4)}</button>
 </div>
-<img class="s-skillet" src="assets/img/skillet.webp" alt="Sizzling fajita skillet with steak, chicken and shrimp" width="1400" height="910" fetchpriority="high">
+{('<img class="s-skillet s-arr" src="assets/img/arrachera-hero.webp" alt="La Arrachera: skirt steak on a sizzling plate with grilled jalapeño, chiles, cebollitas and lime" width="1043" height="657" fetchpriority="high">' if B else '<img class="s-skillet" src="assets/img/skillet.webp" alt="Sizzling fajita skillet with steak, chicken and shrimp" width="1400" height="910" fetchpriority="high">')}
 <img class="s-lime" src="assets/img/lime-wedge.webp" alt="" width="180" height="121">
 <div class="s-stack">
 <img class="s-hotchile" src="assets/img/chiles.webp" alt="" width="246" height="226">
@@ -331,7 +343,7 @@ def build_home():
 </div>
 <p class="s-hint" aria-hidden="true">Swipe for more →</p>
 </section>
-<section class="s-how" id="order" aria-labelledby="h-how">
+{PHOTO_BAND if B else ''}<section class="s-how" id="order" aria-labelledby="h-how">
 <h2 class="s-h2" id="h-how">How do you want it?</h2>
 <div class="s-howgrid">
 <a class="s-opt" href="#visit"><span class="stk s-ico">{icon(I_DINE, 24, 2.2)}</span><span><b>Dine in</b><span class="t">Grab a booth at Milestone Commons</span></span></a>
@@ -364,7 +376,7 @@ def build_home():
 <div class="s-vbtns"><a class="btn btn-p" href="{MAPS}" {EXT}>Directions</a><a class="btn btn-o" href="#call" data-call>Call</a></div>
 <img class="s-salsa" src="assets/img/salsa.webp" alt="" loading="lazy">
 </div>
-<div class="s-store">Storefront photo coming soon</div>
+{'<div class="s-store s-scene" role="img" aria-label="La Arrachera on the table with rice, charro beans, chips and salsa"></div>' if B else '<div class="s-store">Storefront photo coming soon</div>'}
 </section>
 </main>
 '''
@@ -375,7 +387,7 @@ def build_home():
     return page
 
 if __name__ == '__main__':
-    for name, fn in [('index.html', build_home), ('menu.html', build_menu)]:
+    for name, fn in [('index.html', build_home), ('menu.html', build_menu), ('index-b.html', lambda: build_home('B'))]:
         with open(os.path.join(ROOT, name), 'w') as f:
             f.write(fn())
         print('wrote', name)
