@@ -115,19 +115,28 @@
 }
 
 /* ---- Version B (photo concept) ---- */
-.s-arr{width:calc(var(--u)*640);left:calc(50% - var(--u)*190);top:calc(var(--u)*118);transform:rotate(-10deg)}
-.s-photo{position:relative;margin-top:40px;min-height:460px;display:flex;align-items:flex-end;color:#F4ECD9;background:#24170F url(img/mariscos-flatlay.webp) center/cover no-repeat}
-.s-photo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(36,23,15,0) 25%,rgba(36,23,15,.92) 78%)}
-.s-photo-in{position:relative;padding:28px 20px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.s-photo-kicker{margin:0;padding:6px 12px;border-radius:999px;background:#E9A23B;color:#24170F;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-3deg)}
-.s-photo-h{margin:0;font-family:Shrikhand,serif;font-weight:400;font-size:40px;line-height:1.05;color:#F6C878}
-.s-photo-p{margin:0 0 6px;font-size:16px;line-height:1.5;color:rgba(244,236,217,.9);max-width:30em}
+.s-arr{width:calc(var(--u)*700);left:calc(50% - var(--u)*215);top:calc(var(--u)*104);transform:rotate(-11deg)}
 .s-scene{background:#E8DCC0 url(img/arrachera-table.webp) center/cover no-repeat;border:0}
 @container (min-width: 960px){
-.s-arr{width:960px;left:50%;top:112px;transform:translateX(-50%) rotate(-5deg)}
-.s-photo{margin-top:72px;min-height:560px;align-items:center;background-position:center 40%}
-.s-photo::before{background:linear-gradient(90deg,rgba(36,23,15,.92) 0%,rgba(36,23,15,.75) 32%,rgba(36,23,15,0) 62%)}
-.s-photo-in{padding:60px 48px;max-width:560px;margin-left:max(0px,calc(50% - 640px))}
-.s-photo-h{font-size:64px}
-.s-photo-p{font-size:19px}
+.s-arr{width:1090px;left:50%;top:86px;transform:translateX(-47%) rotate(-6deg)}
+}
+
+/* Mariscos band: real plates spill over the band edges, cut sides hide off-screen */
+.s-sea{position:relative;margin-top:150px;margin-bottom:150px;padding:150px 20px 170px;color:#F4ECD9;text-align:center}
+.s-sea-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px}
+.s-sea-kicker{margin:0;padding:6px 14px;border-radius:999px;background:#E9A23B;color:#24170F;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-4deg);border-width:4px}
+.s-sea-h{margin:0;font-family:Shrikhand,serif;font-weight:400;font-size:44px;line-height:1.02;color:#F6C878;transform:rotate(-3deg)}
+.s-sea-p{margin:0 0 6px;font-size:17px;line-height:1.5;color:rgba(244,236,217,.88);max-width:26em}
+.s-sea img{position:absolute;height:auto;pointer-events:none}
+.s-sea-p1{z-index:1;width:290px;left:-110px;top:-140px;transform:rotate(-14deg);filter:drop-shadow(0 22px 22px rgba(0,0,0,.55))}
+.s-sea-p2{z-index:1;width:300px;right:-120px;bottom:-150px;transform:rotate(12deg);filter:drop-shadow(0 22px 22px rgba(0,0,0,.55))}
+.s-sea-salsa{z-index:3;width:96px;right:18px;top:-36px;filter:drop-shadow(0 12px 12px rgba(0,0,0,.45))}
+@container (min-width: 960px){
+.s-sea{margin-top:120px;margin-bottom:120px;padding:130px 48px 140px}
+.s-sea-h{font-size:76px}
+.s-sea-p{font-size:20px}
+.s-sea-in{max-width:520px;margin:0 auto}
+.s-sea-p1{width:clamp(330px,32cqw,500px);left:-130px;top:-100px}
+.s-sea-p2{width:clamp(340px,33cqw,520px);right:-130px;top:auto;bottom:-110px}
+.s-sea-salsa{width:140px;right:auto;left:calc(50% + 300px);top:-60px}
 }
