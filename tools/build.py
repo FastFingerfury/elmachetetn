@@ -357,7 +357,7 @@ def build_home(v='B'):
 <section class="s-bar slat" id="drinks" aria-labelledby="h-drinks">
 <img class="s-barlime" src="assets/img/lime-wedge.webp" alt="" loading="lazy">
 <div class="s-barin">
-<figure class="s-margscene" role="img" aria-label="Animation: a frosted El Machete cocktail shaker shakes a margarita and strains it into a salt-rimmed glass, then a lime wheel and ice drop in"><img src="assets/media/margarita-scene.webp" alt="" width="804" height="1068" loading="lazy"><canvas aria-hidden="true"></canvas></figure>
+<figure class="s-margscene" role="img" aria-label="Animation: a cocktail shaker tips in from above and strains a margarita into a salt-rimmed glass, then a lime wheel and ice drop in"><img src="assets/media/margarita-scene.webp" alt="" width="804" height="1068" loading="lazy"><canvas aria-hidden="true"></canvas></figure>
 <div class="s-bartext">
 <p class="s-barkick stk">At the bar</p>
 <h2 class="s-neon" id="h-drinks">Margaritas</h2>

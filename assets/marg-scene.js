@@ -1,4 +1,4 @@
-/* El Machete: Margaritas band animation. Liquid sim + game-style shading + cocktail shaker, one canvas. */
+/* El Machete: Margaritas band animation. Liquid sim + game-style shading + line-art cocktail shaker, one canvas. */
 var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z M60 104 C39.2 98.5 17.2 86 -0.6 71.8 C21.2 78.6 43.8 89.8 60 104 Z M60 104 C38.3 88.9 18.2 65.3 3.6 41.4 C25.9 58.4 47.2 80.8 60 104 Z M54.2 97.6 C40.4 82.3 25.5 65.7 11.7 50.3 M60 104 C43.7 79 32.6 45.8 27.5 14.7 C43.6 41.9 56.4 74.3 60 104 Z M56.7 94.9 C48.7 73 40.1 49.3 32.1 27.4 M60 104 C53 74 54 38 60 6 C66 38 67 74 60 104 Z M60 94 C60 70 60 44 60 20 M60 104 C63.6 74.3 76.4 41.9 92.5 14.7 C87.4 45.8 76.3 79 60 104 Z M63.3 94.9 C71.3 73 79.9 49.3 87.9 27.4 M60 104 C72.8 80.8 94.1 58.4 116.4 41.4 C101.8 65.3 81.7 88.9 60 104 Z M65.8 97.6 C79.6 82.3 94.5 65.7 108.3 50.3 M60 104 C76.2 89.8 98.8 78.6 120.6 71.8 C102.8 86 80.8 98.5 60 104 Z M60 104 C74.2 97.9 92 95.3 108.3 95.5 C93 101.2 75.4 104.8 60 104 Z M18 106 H102";
 // sim2.js: hybrid margarita liquid, the way games do it.
 //  - Pour stream + splash droplets + drops clinging to the glass: particles.
@@ -779,9 +779,9 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
   };
 })();
 
-// shaker.js: stainless cobbler shaker (cap, strainer lid, tin) for the Margaritas band.
-// Local coords: strainer spout tip at (0,0), tin along +y. Comes down, shakes until the tin frosts,
-// the cap comes off, it strains the margarita into the glass, then leaves.
+// shaker.js: cobbler shaker as simple line art (same stroke as the glass), at real scale next to the glass.
+// It only shows up to pour, like the bottle did: comes down tipped from above the band, pours, leaves.
+// Local coords: spout tip at (0,0), tin along +y. Scale: rim 300 units ~ 12.5 cm, so 24 units per cm.
 (function (root) {
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const prog = (t, a, d) => clamp((t - a) / d, 0, 1);
@@ -789,133 +789,79 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
   const eout = t => 1 - Math.pow(1 - t, 3), ein = t => t * t * t;
   const lerp = (a, b, u) => a + (b - a) * u;
   const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  function hash(a, b) { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }
-  // profile (half-width at local y), a 0.82-scale cobbler next to the 300-unit rim
-  const SC = 0.82, NECK = 22 * SC, DOME = 100 * SC, SKIRT = 118 * SC, LIP = 124 * SC, BASE = 400 * SC, LEN = 406 * SC;
+  // ~21 cm tall, 8.8 cm across the tin lip, 2.2 cm spout
+  const NECK = 29, DOME = 154, LIP0 = 166, LIP1 = 174, BASE = 498, LEN = 504;
   function hw(y) {
-    if (y < NECK) return (12 + 1.5 * y / NECK) * SC;
-    if (y < DOME) { const u = (y - NECK) / (DOME - NECK), e = u * u * (3 - 2 * u); return (13.5 + 56.5 * Math.pow(e, 0.8)) * SC; }
-    if (y < SKIRT) return 70 * SC;
-    if (y < LIP) return 74.5 * SC;
-    if (y < BASE) return (73 - 15 * (y - LIP) / (BASE - LIP)) * SC;
-    return (55 + 3 * Math.sqrt(Math.max(0, 1 - ((y - BASE) / (LEN - BASE)) ** 2))) * SC;
+    if (y < NECK) return 26;
+    if (y < DOME) { const u = (y - NECK) / (DOME - NECK), e = u * u * (3 - 2 * u); return 26 + 74 * Math.pow(e, 0.8); }
+    if (y < LIP0) return 100;
+    if (y < LIP1) return 106;
+    if (y < BASE) return 104 - 22 * (y - LIP1) / (BASE - LIP1);
+    return 76 + 6 * Math.sqrt(Math.max(0, 1 - ((y - BASE) / (LEN - BASE)) ** 2));
   }
-  const poly = (y0, y1) => { const R = [], L = []; for (let y = y0; y <= y1 + 1e-6; y += 1) { const w = hw(Math.min(y, y1)); R.push([w, Math.min(y, y1)]); L.push([-w, Math.min(y, y1)]); } return R.concat(L.reverse()); };
-  const OUT = poly(0, LEN), TIN = poly(SKIRT, LEN), DOMEP = poly(NECK, SKIRT);
-  const FROST = []; for (let i = 0; i < 420; i++) FROST.push([hash(i, 1) * 2 - 1, SKIRT + 6 + hash(i, 2) * (BASE - SKIRT - 8), 0.5 + hash(i, 3) * 1.1, hash(i, 4)]);
-  const DROPS = []; for (let i = 0; i < 30; i++) DROPS.push([hash(i, 7) * 1.7 - 0.85, SKIRT + 20 + hash(i, 8) * (BASE - SKIRT - 40), 1.3 + hash(i, 9) * 1.7, hash(i, 10)]);
+  const W = 108;
+  function outline() {
+    const R = [], L = [];
+    for (let y = 0; y <= LEN; y += 2) { const w = hw(y); R.push([w, y]); L.push([-w, y]); }
+    const p = new Path2D(); const all = R.concat(L.reverse());
+    p.moveTo(all[0][0], all[0][1]); for (let i = 1; i < all.length; i++) p.lineTo(all[i][0], all[i][1]); p.closePath();
+    return p;
+  }
+  const seam = (y, w) => `M${-w} ${y} L${w} ${y}`;
+  const LINES = [   // [path, width, opacity]
+    [seam(NECK, 26), 1.8, .6],
+    [seam(LIP0, 100) + ' ' + seam(LIP1, 106), 1.8, .6],
+    [seam(BASE, 82), 1.8, .5],
+  ];
+  const HL = ['M-74 196 C-77 290 -70 390 -64 470', 'M-44 70 C-62 92 -74 116 -82 140'];
 
-  const MOUTH = [222, 258], HAND = 200;
+  const MOUTH = [222, 258], HAND = 330;
   const rotv = (deg, x, y) => { const r = deg * Math.PI / 180; return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]; };
-  const mouthFrom = (H, rot) => { const v = rotv(rot, 0, HAND); return [H[0] - v[0], H[1] - v[1]]; };
-  const handAt = (rot, m) => { const v = rotv(rot, 0, HAND); return [m[0] + v[0], m[1] + v[1]]; };
-  // timeline (seconds, same clock as the liquid sim; the pour window is LIQ.T.POUR_A..POUR_B)
-  const S = { IN: -0.95, SHAKE: -0.33, SHAKE_END: 0.85, CAP: 0.9, TIP: 1.02 };
   function pose(t) {
-    const T = LIQ.T, HS = [84, 240];
-    if (t < S.SHAKE) {
-      const u = prog(t, S.IN, S.SHAKE - S.IN), H = [lerp(HS[0] - 40, HS[0], eout(u)), lerp(HS[1] - 760, HS[1], eout(u))];
-      const rot = 10 - 8 * (1 - eout(u)), m = mouthFrom(H, rot);
-      return { x: m[0], y: m[1], rot, p: 0, vis: t > S.IN ? 1 : 0 };
-    }
-    if (t < S.TIP) {
-      // shake: hard strokes along a diagonal, the tin rocking with them
-      const tau = t - S.SHAKE, env = sstep(0, 0.08, tau) * (1 - sstep(S.SHAKE_END - S.SHAKE - 0.1, S.SHAKE_END - S.SHAKE, tau));
-      const ph = Math.sin(2 * Math.PI * 5.6 * tau), d = 15 * ph * env;
-      const H = [HS[0] + d * 0.45, HS[1] - d * 0.89], rot = 10 + 7 * ph * env;
-      const m = mouthFrom(H, rot); return { x: m[0], y: m[1], rot, p: 0, vis: 1 };
-    }
+    const T = LIQ.T;
+    const hand = (rot, m) => { const v = rotv(rot, 0, HAND); return [m[0] + v[0], m[1] + v[1]]; };
+    const mouthFrom = (H, rot) => { const v = rotv(rot, 0, HAND); return [H[0] - v[0], H[1] - v[1]]; };
     if (t < T.POUR_A) {
-      const u = eio(prog(t, S.TIP, T.POUR_A - S.TIP)), rot = lerp(10, 128, u);
-      const H1 = handAt(128, MOUTH), H = [lerp(HS[0], H1[0], u), lerp(HS[1], H1[1], u)];
-      const m = mouthFrom(H, rot); return { x: m[0], y: m[1], rot, p: 0, vis: 1 };
+      const H1 = hand(128, MOUTH), H0 = [H1[0] - 70, H1[1] - 980];
+      const u = prog(t, 0.95, T.POUR_A - 0.95);
+      const H = [lerp(H0[0], H1[0], eout(u)), lerp(H0[1], H1[1], eout(u))];
+      const rot = 40 + 88 * eio(prog(u, 0.42, 0.58));
+      const m = mouthFrom(H, rot); return { x: m[0], y: m[1], rot, p: 0, vis: u > 0 ? 1 : 0 };
     }
-    if (t <= T.POUR_B) return { x: MOUTH[0], y: MOUTH[1], rot: 128 + 24 * sstep(T.POUR_A, T.POUR_B, t), p: 1, vis: 1 };
-    const u = prog(t, T.POUR_B, 1.0), Hs = handAt(152, MOUTH);
-    const rot = 152 - 140 * eio(prog(u, 0, 0.5));
-    const H = [lerp(Hs[0], Hs[0] - 30, ein(u)), lerp(Hs[1], Hs[1] - 900, ein(u))];
+    if (t <= T.POUR_B) return { x: MOUTH[0], y: MOUTH[1], rot: 128 + 18 * sstep(T.POUR_A, T.POUR_B, t), p: 1, vis: 1 };
+    const u = prog(t, T.POUR_B, 1.0), Hs = hand(146, MOUTH);
+    const rot = 146 - 106 * eio(prog(u, 0, 0.5));
+    const H = [lerp(Hs[0], Hs[0] - 50, ein(u)), lerp(Hs[1], Hs[1] - 1000, ein(u))];
     const m = mouthFrom(H, rot); return { x: m[0], y: m[1], rot, p: 0, vis: u < 1 ? 1 : 0 };
   }
-  function path(ctx, P) { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.closePath(); }
-  // polished steel: a warm dark bar reflected in a cylinder (sharp window highlight, dark bands, a rim light)
-  const STOPS = [[0, '#231c17'], [0.06, '#5e5248'], [0.15, '#cdbfaa'], [0.205, '#fffaf0'], [0.25, '#d9ccb8'], [0.36, '#7a6d60'], [0.5, '#3a3029'], [0.62, '#55493f'],
-    [0.76, '#c9bba6'], [0.82, '#efe4d0'], [0.87, '#9b8e7e'], [0.95, '#463b33'], [1, '#1f1914']];
-  function steel(ctx, w, side) {
-    const g = ctx.createLinearGradient(-w * side, 0, w * side, 0);
-    for (const [o, c] of STOPS) g.addColorStop(o, c);
-    return g;
-  }
-  function Shaker() { this.pose = pose; this.T = LIQ.T; }
-  Shaker.prototype.draw = function (ctx, t, alpha, icon) {
-    const P = pose(t); if (!P.vis) return;
-    const r = P.rot * Math.PI / 180;
-    const side = Math.cos(r) >= 0 ? 1 : -1;   // keep the lamp on the same side of the screen when it tips over
-    const frost = sstep(-0.2, 0.85, t) * 0.92;
-    const W = 75 * SC;
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(P.x, P.y); ctx.rotate(r);
-    // body
-    path(ctx, OUT); ctx.fillStyle = steel(ctx, W, side); ctx.fill();
-    // strainer dome: darker as it turns away from us toward the neck, bright ring where it meets the skirt
-    ctx.save(); path(ctx, DOMEP); ctx.clip();
-    let g = ctx.createLinearGradient(0, NECK, 0, SKIRT);
-    g.addColorStop(0, 'rgba(20,14,10,.55)'); g.addColorStop(0.45, 'rgba(20,14,10,.15)'); g.addColorStop(0.8, 'rgba(255,248,232,.18)'); g.addColorStop(1, 'rgba(20,14,10,.25)');
-    ctx.fillStyle = g; ctx.fillRect(-W, NECK, 2 * W, SKIRT - NECK);
-    ctx.restore();
-    // tin: frost once it's been shaken with ice (matte haze that kills the shine, speckle, beads that start to run)
-    if (frost > 0) {
-      ctx.save(); path(ctx, TIN); ctx.clip();
-      const fg = ctx.createLinearGradient(0, SKIRT, 0, LEN);
-      fg.addColorStop(0, `rgba(226,232,234,${0.22 * frost})`); fg.addColorStop(0.25, `rgba(232,237,238,${0.4 * frost})`); fg.addColorStop(1, `rgba(232,237,238,${0.46 * frost})`);
-      ctx.fillStyle = fg; ctx.fillRect(-W, SKIRT, 2 * W, LEN - SKIRT);
-      for (const [u, y, sz, k] of FROST) { if (k > frost) continue; ctx.fillStyle = `rgba(255,255,255,${(0.35 + 0.5 * hash(u, y)) * frost})`; ctx.fillRect(u * hw(y) * 0.97, y, sz, sz); }
-      for (const [u, y, sz, k] of DROPS) {
-        if (k > frost * 1.05) continue;
-        const run = k < 0.35 ? Math.max(0, t - 1.0 - k * 2) * (14 + 30 * k) : 0, x = u * hw(y), yy = Math.min(BASE - 4, y + run);
-        if (run > 0) { ctx.strokeStyle = `rgba(150,150,150,${0.25 * frost})`; ctx.lineWidth = sz * 0.9; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, yy); ctx.stroke(); }
-        ctx.beginPath(); ctx.ellipse(x, yy, sz * 0.8, sz, 0, 0, Math.PI * 2); ctx.fillStyle = `rgba(90,92,94,${0.32 * frost})`; ctx.fill();
-        ctx.beginPath(); ctx.arc(x - sz * 0.25, yy - sz * 0.35, sz * 0.34, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,255,255,${0.95 * frost})`; ctx.fill();
-      }
-      ctx.restore();
-    }
-    // etched brand (cut lines catch a little light under the dark)
-    const ey = SKIRT + 0.36 * (BASE - SKIRT);
-    ctx.save(); ctx.textAlign = 'center';
-    for (const [dy, col] of [[0.8, 'rgba(255,250,238,.35)'], [0, 'rgba(32,24,18,.62)']]) {
-      ctx.fillStyle = col; ctx.strokeStyle = col;
-      if (icon) { ctx.save(); ctx.translate(-13, ey - 44 + dy); ctx.scale(26 / 120, 26 / 120); ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(icon); ctx.restore(); }
-      ctx.font = "400 15px 'Bowlby One', Impact, sans-serif"; ctx.fillText('EL MACHETE', 0, ey + dy);
-      ctx.font = "800 7px Inter, sans-serif"; ctx.fillText('D A N D R I D G E ,  T N', 0, ey + 14 + dy);
-    }
-    ctx.restore();
-    // tin lip, neck ring, rolled base
-    const ring = (y0, y1) => { ctx.save(); ctx.beginPath(); ctx.rect(-W, y0, 2 * W, y1 - y0); ctx.clip(); path(ctx, OUT); ctx.fillStyle = steel(ctx, W, side); ctx.fill();
-      const rg = ctx.createLinearGradient(0, y0, 0, y1); rg.addColorStop(0, 'rgba(255,250,240,.55)'); rg.addColorStop(0.45, 'rgba(255,250,240,0)'); rg.addColorStop(1, 'rgba(15,10,6,.45)'); ctx.fillStyle = rg; ctx.fill(); ctx.restore(); };
-    ring(SKIRT, LIP + 1); ring(BASE - 1, LEN);
-    ctx.beginPath(); ctx.moveTo(-hw(NECK - 1), NECK - 1); ctx.lineTo(hw(NECK - 1), NECK - 1); ctx.strokeStyle = 'rgba(20,14,10,.5)'; ctx.lineWidth = 1.2; ctx.stroke();
-    // line-art outline, same glow as the glass
-    path(ctx, OUT); ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(246,200,120,.45)'; ctx.shadowBlur = 8; ctx.strokeStyle = 'rgba(244,236,217,.92)'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.shadowBlur = 0;
-    ctx.beginPath(); ctx.moveTo(-hw(SKIRT), SKIRT); ctx.lineTo(hw(SKIRT), SKIRT); ctx.moveTo(-hw(LIP), LIP); ctx.lineTo(hw(LIP), LIP); ctx.strokeStyle = 'rgba(244,236,217,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
-    // strainer holes in the spout once the cap is off
-    if (t > S.CAP) { ctx.fillStyle = 'rgba(24,18,12,.85)'; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.arc(i * 3.4 * SC, 2.4, 1.15, 0, Math.PI * 2); ctx.fill(); } }
-    ctx.restore();
-    // cap: twists off along the axis, then is tossed up and out of the band
-    const cu = t - S.CAP;
-    if (cu < 0.75) {
-      let x = P.x, y = P.y, rr = r;
-      if (cu >= 0) {
-        const P0 = pose(S.CAP), r0 = P0.rot * Math.PI / 180, lift = 26 * eout(clamp(cu / 0.14, 0, 1)), fl = Math.max(0, cu - 0.14);
-        x = P0.x + Math.sin(r0) * lift - 240 * fl; y = P0.y - Math.cos(r0) * lift - 1100 * fl + 900 * fl * fl; rr = r0 - 7 * fl;
-      }
-      const ch = 22 * SC, cw = 16 * SC;
-      ctx.save(); ctx.globalAlpha = alpha * (1 - sstep(0.45, 0.75, cu)); ctx.translate(x, y); ctx.rotate(rr);
-      ctx.beginPath(); ctx.moveTo(-cw, NECK * 0.8); ctx.lineTo(-cw, -ch + 4); ctx.quadraticCurveTo(-cw, -ch, -cw + 4, -ch); ctx.lineTo(cw - 4, -ch); ctx.quadraticCurveTo(cw, -ch, cw, -ch + 4); ctx.lineTo(cw, NECK * 0.8); ctx.closePath();
-      ctx.fillStyle = steel(ctx, cw, Math.cos(rr) >= 0 ? 1 : -1); ctx.fill();
-      ctx.shadowColor = 'rgba(246,200,120,.45)'; ctx.shadowBlur = 7; ctx.strokeStyle = 'rgba(244,236,217,.92)'; ctx.lineWidth = 2; ctx.stroke(); ctx.shadowBlur = 0;
-      ctx.beginPath(); ctx.moveTo(-cw, -ch + 7); ctx.lineTo(cw, -ch + 7); ctx.strokeStyle = 'rgba(20,14,10,.4)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.restore();
-    }
+
+  function Shaker() { this.img = null; this.k = 0; }
+  // drawn once per size: the glow strokes are the expensive part
+  Shaker.prototype.prerender = function (k) {
+    const pad = 14, c = document.createElement('canvas');
+    c.width = Math.ceil((2 * W + 2 * pad) * k); c.height = Math.ceil((LEN + 2 * pad) * k);
+    const g = c.getContext('2d');
+    g.setTransform(k, 0, 0, k, (W + pad) * k, pad * k); g.lineCap = 'round'; g.lineJoin = 'round';
+    const body = outline();
+    g.fillStyle = 'rgba(36,23,15,.82)'; g.fill(body);           // opaque-ish: it's steel, not glass
+    g.fillStyle = 'rgba(255,250,235,.05)'; g.fill(body);
+    const stroke = (p, w, o) => {
+      g.globalAlpha = o; g.strokeStyle = 'rgba(246,200,120,.35)'; g.shadowColor = 'rgba(246,200,120,.6)'; g.shadowBlur = 7 * k; g.lineWidth = w; g.stroke(p);
+      g.shadowColor = 'rgba(255,248,236,.9)'; g.shadowBlur = 1.5 * k; g.strokeStyle = '#F4ECD9'; g.stroke(p);
+      g.shadowBlur = 0; g.globalAlpha = 1;
+    };
+    stroke(body, 2.6, 1);
+    LINES.forEach(([d, w, o]) => stroke(new Path2D(d), w, o));
+    HL.forEach((d, i) => stroke(new Path2D(d), i ? 2.2 : 3, i ? .4 : .55));
+    this.img = c; this.k = k; this.ox = W + pad; this.oy = pad;
   };
-  root.SHAKER = { Shaker, pose, MOUTH, S };
+  Shaker.prototype.draw = function (ctx, t, alpha) {
+    const P = pose(t); if (!P.vis || !this.img) return;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(P.x, P.y); ctx.rotate(P.rot * Math.PI / 180);
+    ctx.drawImage(this.img, -this.ox, -this.oy, this.img.width / this.k, this.img.height / this.k);
+    ctx.restore();
+  };
+  root.SHAKER = { Shaker, pose, MOUTH, LEN, hw };
 })(typeof window !== 'undefined' ? window : this);
 
 // scene.js: the Margaritas pour as one transparent canvas, for the homepage drinks band.
@@ -956,8 +902,8 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
     opts = opts || {};
     this.cv = canvas; this.ctx = canvas.getContext('2d');
     this.box = opts.box || [-200, -200, 670, 890];   // x, y, w, h in scene units
-    this.offset = opts.offset == null ? SHAKER.S.IN : opts.offset;   // scene time 0 = the shaker starts coming down
-    // a shaken margarita: steady strained pour (no bottle glugs), fine bubbles in the stream, a froth that stays
+    this.offset = opts.offset == null ? 0.9 : opts.offset;   // scene time 0 = ad time 0.9 (just before the shaker comes in)
+    // a shaken margarita: steady strained pour (no bottle glugs), fine bubbles in the stream, a light froth that stays
     LIQ.cfg.glug = 0.15; LIQ.cfg.foamDecay = 0.12; LIQ.cfg.foamGain = 2.4; LR.opts.flecks = 1;
     LIQ.setPose(SHAKER.pose, SHAKER.MOUTH);
     this.sim = new LIQ.Sim();
@@ -991,6 +937,7 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
     FRONT.forEach(([n, w, o]) => stroke(fg, G[n], w, o));
     G.HL.forEach((d, i) => stroke(fg, d, i ? 2.2 : 3, i ? .4 : .55));
     this.back = bc; this.front = fc;
+    this.shaker.prerender(this.k);
   };
   Scene.prototype.render = function (s) {
     const t = s + this.offset, ctx = this.ctx, k = this.k, ts = Math.max(0, t);
@@ -1010,18 +957,18 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
     STARS.forEach(([x, y], i) => { const p = prog(t, 4.6 + i * .08, .45), sc = Math.sin(p * Math.PI) * 1.1; if (sc <= 0.01) return;
       ctx.save(); ctx.translate(x, y); ctx.rotate(p * Math.PI / 2); ctx.scale(sc, sc); ctx.fill(STAR); ctx.restore(); });
     ctx.restore();
-    this.shaker.draw(ctx, t, 1, this.icon);
+    this.shaker.draw(ctx, t, 1);
   };
   window.MargScene = Scene;
 })();
 
-// homepage boot: plays the shake and pour when the drinks band scrolls into view, holds the last frame.
+// homepage boot: plays the pour when the drinks band scrolls into view, holds the last frame.
 (function () {
   var fig = document.querySelector('.s-margscene');
   if (!fig || !window.requestAnimationFrame) return;
   var cv = fig.querySelector('canvas'); if (!cv || !cv.getContext) return;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var END = 9.65, scene = null, raf = 0, t0 = 0, elapsed = 0, playing = false, done = false, leftAt = 0, inView = false;
+  var END = 7.8, scene = null, raf = 0, t0 = 0, elapsed = 0, playing = false, done = false, leftAt = 0, inView = false;
   var times = [], scale = 0;
   function frame(now) {
     if (!playing) return;
