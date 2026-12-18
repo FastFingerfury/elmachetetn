@@ -74,16 +74,17 @@
   });
 
   window.ElMachete = { toast: showToast };
-  // ---- neon margarita in the tequila band: light it up when it scrolls into view ----
-  var bar = document.querySelector('.s-bar');
-  if (bar && bar.querySelector('.s-marg') && 'IntersectionObserver' in window &&
-      !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    bar.classList.add('armed');
-    var io = new IntersectionObserver(function (entries) {
+  // ---- margarita video: play only while on screen; reduced motion keeps the still poster ----
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var vids = document.querySelectorAll('video[data-inview]');
+  if (vids.length && !reduce && 'IntersectionObserver' in window) {
+    var vio = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { bar.classList.add('on'); io.disconnect(); }
+        var v = e.target;
+        if (e.isIntersecting) { v.preload = 'auto'; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else v.pause();
       });
-    }, { threshold: 0.4 });
-    io.observe(bar);
+    }, { threshold: 0.25 });
+    vids.forEach(function (v) { vio.observe(v); });
   }
 })();
