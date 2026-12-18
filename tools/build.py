@@ -297,8 +297,8 @@ PHOTO_BAND = '''<section class="s-sea slat" aria-labelledby="h-sea">
 </section>
 '''
 
-def build_home(v='A'):
-    """v='A' is the live homepage. v='B' is the photo concept: Arrachera hero, mariscos photo band, table scene by Find us."""
+def build_home(v='B'):
+    """v='B' (live since Dec 17): real Arrachera hero, Mariscos plates band, table scene by Find us. v='A': original AI skillet hero."""
     B = v == 'B'
     schema = restaurant_schema({'description': 'Mexican bar and grill in Dandridge, TN: sizzling fajitas, tacos, burritos and margaritas.'})
     page = head('El Machete Mexican Bar & Grill · Dandridge, TN',
@@ -390,7 +390,7 @@ def build_home(v='A'):
     return page
 
 if __name__ == '__main__':
-    for name, fn in [('index.html', build_home), ('menu.html', build_menu), ('index-b.html', lambda: build_home('B'))]:
+    for name, fn in [('index.html', build_home), ('menu.html', build_menu), ('index-a.html', lambda: build_home('A'))]:
         with open(os.path.join(ROOT, name), 'w') as f:
             f.write(fn())
         print('wrote', name)
