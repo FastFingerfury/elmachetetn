@@ -55,6 +55,25 @@
 .s-bar p{margin:0;font-size:17px;line-height:1.5;color:rgba(244,236,217,.86);max-width:30em}
 .s-barlime{position:absolute;width:120px;height:auto;left:-26px;top:-48px;transform:rotate(-18deg);filter:drop-shadow(0 12px 12px rgba(0,0,0,.45))}
 .s-barsalt{position:absolute;width:104px;height:auto;right:-14px;bottom:-40px;transform:rotate(8deg);filter:drop-shadow(0 12px 12px rgba(0,0,0,.45))}
+/* neon margarita (from the chosen Margaritas neon ad): draws on dim, flickers on, lime wheel turns. JS arms it; without JS or with reduced motion it stays lit */
+.s-marg{position:relative;width:140px;aspect-ratio:1;margin:-14px 0 -14px;transform:rotate(-4deg)}
+.s-marg svg{position:absolute;display:block;overflow:visible}
+.s-marg-glass{inset:0;width:100%;height:100%;filter:drop-shadow(0 0 2px rgba(246,200,120,.95)) drop-shadow(0 0 6px rgba(233,162,59,.7)) drop-shadow(0 0 14px rgba(233,162,59,.4))}
+.s-marg-lime{width:36%;height:36%;left:63.7%;top:3.7%;filter:drop-shadow(0 0 2px rgba(158,227,232,.95)) drop-shadow(0 0 6px rgba(98,195,203,.6))}
+.s-bar.armed .s-marg path{stroke-dasharray:1 1;stroke-dashoffset:1}
+.s-bar.armed .s-marg svg{opacity:.3}
+.s-bar.armed .s-neon{text-shadow:0 0 3px rgba(233,162,59,.25)}
+.s-bar.on .s-marg-glass path{animation:marg-draw 1s cubic-bezier(.65,0,.35,1) .2s forwards}
+.s-bar.on .s-marg-lime path{animation:marg-draw .6s cubic-bezier(.65,0,.35,1) .8s forwards}
+.s-bar.on .s-marg svg{animation:marg-ignite .4s step-end 1.3s both,marg-hum 9s step-end 2.4s infinite}
+.s-bar.on .s-marg-lime{animation:marg-ignite .4s step-end 1.3s both,marg-hum 9s step-end 2.4s infinite,marg-spin 56s linear 1.4s infinite}
+.s-bar.on .s-neon{animation:neon-ignite .4s step-end 1.3s both,neon-hum 9s step-end 2.4s infinite}
+@keyframes marg-draw{to{stroke-dashoffset:0}}
+@keyframes marg-ignite{0%{opacity:.3}15%{opacity:1}28%{opacity:.2}45%{opacity:1}56%{opacity:.4}75%,100%{opacity:1}}
+@keyframes marg-hum{0%,90%,100%{opacity:1}91%{opacity:.55}92%{opacity:1}93.5%{opacity:.7}94.5%{opacity:1}}
+@keyframes marg-spin{to{rotate:360deg}}
+@keyframes neon-ignite{0%{text-shadow:0 0 3px rgba(233,162,59,.25)}15%{text-shadow:0 0 6px rgba(233,162,59,.9),0 0 22px rgba(233,162,59,.55),0 0 44px rgba(233,162,59,.35)}28%{text-shadow:0 0 3px rgba(233,162,59,.25)}45%{text-shadow:0 0 6px rgba(233,162,59,.9),0 0 22px rgba(233,162,59,.55),0 0 44px rgba(233,162,59,.35)}56%{text-shadow:0 0 3px rgba(233,162,59,.4)}75%,100%{text-shadow:0 0 6px rgba(233,162,59,.9),0 0 22px rgba(233,162,59,.55),0 0 44px rgba(233,162,59,.35)}}
+@keyframes neon-hum{0%,90%,100%{text-shadow:0 0 6px rgba(233,162,59,.9),0 0 22px rgba(233,162,59,.55),0 0 44px rgba(233,162,59,.35)}91%{text-shadow:0 0 4px rgba(233,162,59,.5),0 0 12px rgba(233,162,59,.3)}92%{text-shadow:0 0 6px rgba(233,162,59,.9),0 0 22px rgba(233,162,59,.55),0 0 44px rgba(233,162,59,.35)}93.5%{text-shadow:0 0 4px rgba(233,162,59,.6),0 0 16px rgba(233,162,59,.4)}94.5%{text-shadow:0 0 6px rgba(233,162,59,.9),0 0 22px rgba(233,162,59,.55),0 0 44px rgba(233,162,59,.35)}}
 .s-rev{padding:56px 0 0;max-width:1280px;margin:0 auto}
 .s-revrow{display:flex;gap:16px;overflow-x:auto;padding:34px 20px 26px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 20px}
 .s-revrow::-webkit-scrollbar{display:none}
@@ -110,6 +129,7 @@
 .s-bar p{font-size:20px}
 .s-barlime{width:200px;left:8%;top:-70px}
 .s-barsalt{width:170px;right:10%;bottom:-60px}
+.s-marg{width:240px;margin:-50px 0 -26px}
 .s-rev{padding:96px 0 0}
 .s-revrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;overflow:visible;padding:40px 48px 30px}
 }

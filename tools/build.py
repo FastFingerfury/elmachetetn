@@ -356,6 +356,7 @@ def build_home(v='B'):
 </section>
 <section class="s-bar slat" id="drinks" aria-labelledby="h-drinks">
 <img class="s-barlime" src="assets/img/lime-wedge.webp" alt="" loading="lazy">
+<div class="s-marg" aria-hidden="true"><svg class="s-marg-glass" viewBox="0 0 120 120" fill="none" stroke="#F6C878" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-width="2.4" d="M12 30 H96 C92 58 72 74 56 78 V106 M52 78 C36 74 16 58 12 30 M52 78 V106 M32 114 C42 106 66 106 76 114"/><path pathLength="1" stroke-width="2" d="M22 42 C34 54 48 60 54 61"/></svg><svg class="s-marg-lime" viewBox="0 0 120 120" fill="none" stroke="#9EE3E8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-width="6" d="M14 60 A46 46 0 1 0 106 60 A46 46 0 1 0 14 60 Z M22 60 A38 38 0 1 0 98 60 A38 38 0 1 0 22 60 Z M65.5 62.3 L91.8 63.3 A32 32 0 0 1 84.9 80.1 Z M62.3 65.5 L80.1 84.9 A32 32 0 0 1 63.3 91.8 Z M57.7 65.5 L56.7 91.8 A32 32 0 0 1 39.9 84.9 Z M54.5 62.3 L35.1 80.1 A32 32 0 0 1 28.2 63.3 Z M54.5 57.7 L28.2 56.7 A32 32 0 0 1 35.1 39.9 Z M57.7 54.5 L39.9 35.1 A32 32 0 0 1 56.7 28.2 Z M62.3 54.5 L63.3 28.2 A32 32 0 0 1 80.1 35.1 Z M65.5 57.7 L84.9 39.9 A32 32 0 0 1 91.8 56.7 Z"/></svg></div>
 <h2 class="s-neon" id="h-drinks">It's tequila time</h2>
 <p>Margaritas and cold beer at the bar. {ph('[DRINK SPECIALS]')}</p>
 <a class="btn btn-c" href="menu.html#drinks">See the drinks</a>

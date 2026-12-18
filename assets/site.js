@@ -74,4 +74,16 @@
   });
 
   window.ElMachete = { toast: showToast };
+  // ---- neon margarita in the tequila band: light it up when it scrolls into view ----
+  var bar = document.querySelector('.s-bar');
+  if (bar && bar.querySelector('.s-marg') && 'IntersectionObserver' in window &&
+      !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    bar.classList.add('armed');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { bar.classList.add('on'); io.disconnect(); }
+      });
+    }, { threshold: 0.4 });
+    io.observe(bar);
+  }
 })();
