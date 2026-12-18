@@ -29,7 +29,7 @@ PHONE = ph('[PHONE]', 'ph-phone')
 HOURS = ph('[HOURS]')
 
 # ---------------------------------------------------------------- menu data
-# Lives in tools/menu_data.py (from the DoorDash store, Dec 2026).
+# Lives in tools/menu_data.py (from the printed dine-in menu, Dec 2026).
 from menu_data import MENU, V, HOT, POP
 
 # ---------------------------------------------------------------- icons
@@ -242,7 +242,7 @@ def build_menu():
                     for i, (sid, title, t, note, items) in enumerate(MENU))
     sections = '\n'.join(render_section(*s) for s in MENU)
     page = head('Menu · El Machete Mexican Bar & Grill · Dandridge, TN',
-                'Full El Machete menu in Dandridge, TN: cheese dip, sizzling fajitas, house specialties like Molcajete and Piña Loca, burritos, enchiladas, mariscos and kids meals.',
+                'Full El Machete menu in Dandridge, TN: cheese dip, sizzling fajitas, street tacos, house specialties like Molcajete and Piña Loca, burritos, mariscos, lunch specials and kids meals.',
                 'menu', '/menu.html', menu_schema())
     page += banner()
     page += f'''<header class="m-bar slat">
@@ -256,7 +256,7 @@ def build_menu():
 </header>
 <div class="m-head">
 <h1 class="m-h1 bowl">Menu</h1>
-<div class="stk m-note">Prices from DoorDash. In-store may vary</div>
+<div class="stk m-note">Dine-in prices, Dec 2026</div>
 <p>Mexican food in {CITY}, {REGION}. Call {PHONE} to order for pickup, or get delivery on <a href="{DOORDASH}" {EXT}>DoorDash</a>.</p>
 </div>
 <div class="m-wrap" id="main">
