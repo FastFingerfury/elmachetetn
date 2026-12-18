@@ -1,4 +1,4 @@
-/* El Machete: Margaritas band animation. Liquid sim + game-style shading + line-art cocktail shaker, one canvas. */
+/* El Machete: Margaritas band animation. Liquid sim + game-style shading, one canvas. */
 var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z M60 104 C39.2 98.5 17.2 86 -0.6 71.8 C21.2 78.6 43.8 89.8 60 104 Z M60 104 C38.3 88.9 18.2 65.3 3.6 41.4 C25.9 58.4 47.2 80.8 60 104 Z M54.2 97.6 C40.4 82.3 25.5 65.7 11.7 50.3 M60 104 C43.7 79 32.6 45.8 27.5 14.7 C43.6 41.9 56.4 74.3 60 104 Z M56.7 94.9 C48.7 73 40.1 49.3 32.1 27.4 M60 104 C53 74 54 38 60 6 C66 38 67 74 60 104 Z M60 94 C60 70 60 44 60 20 M60 104 C63.6 74.3 76.4 41.9 92.5 14.7 C87.4 45.8 76.3 79 60 104 Z M63.3 94.9 C71.3 73 79.9 49.3 87.9 27.4 M60 104 C72.8 80.8 94.1 58.4 116.4 41.4 C101.8 65.3 81.7 88.9 60 104 Z M65.8 97.6 C79.6 82.3 94.5 65.7 108.3 50.3 M60 104 C76.2 89.8 98.8 78.6 120.6 71.8 C102.8 86 80.8 98.5 60 104 Z M60 104 C74.2 97.9 92 95.3 108.3 95.5 C93 101.2 75.4 104.8 60 104 Z M18 106 H102";
 // sim2.js: hybrid margarita liquid, the way games do it.
 //  - Pour stream + splash droplets + drops clinging to the glass: particles.
@@ -57,7 +57,7 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
   const T = { BOTTLE_IN: 1.2, POUR_A: 1.75, POUR_B: 4.15, BOTTLE_OUT: 4.25, LIME_IN: 5.0, LIME: 5.4, ICE: [[5.55, 236, -0.35, 1.6, -12], [5.92, 304, 0.25, -1.9, 10]], END: 9.0 };
   const MOUTH = [338, 258], POUR_ROT = -128;
   // style knobs: glug = bottle air pulses (a strainer pour is steadier); foam decay/gain (a shaken margarita keeps a light froth)
-  const CFG = { glug: 1, foamDecay: 1.3, foamGain: 1 };
+  const CFG = { glug: 1, foamDecay: 1.3, foamGain: 1, streamW: 1 };
   function ease(t) { return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
   function cl(t) { return Math.max(0, Math.min(1, t)); }
   function bottlePose(t) {
@@ -165,12 +165,12 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
     const f = flow(t); if (f <= 0) return;
     const b = POSE(t), r = b.rot * Math.PI / 180, dx = Math.sin(r), dy = -Math.cos(r);
     const sp = 330 + 40 * f;
-    this.stream.push({ x: MOUTHc[0] + dx * 2 + (this.rand() - .5) * .3, y: MOUTHc[1] + dy * 2, vx: dx * sp, vy: dy * sp, w0: 12.5 * Math.sqrt(f), v0: sp, vol: Q * f * DT, id: this.sid++, f, b: this.step });
+    this.stream.push({ x: MOUTHc[0] + dx * 2 + (this.rand() - .5) * .3, y: MOUTHc[1] + dy * 2, vx: dx * sp, vy: dy * sp, w0: 12.5 * CFG.streamW * Math.sqrt(f), v0: sp, vol: Q * f * DT, id: this.sid++, f, b: this.step });
   };
   Sim.prototype.impactAt = function (p, sp) {
     const x = p.x - CX;
     this.vol += p.vol;
-    const k = p.w0 / 12.5;
+    const k = p.w0 / (12.5 * CFG.streamW);
     this.kick(this.hv, x, 0, -16 * k * (sp / 1400), 6.5);
     this.sloshV += 0.0016 * p.vx * k;
     this.kick(this.foam, x + (this.rand() - .5) * 6, (this.rand() - .5) * 6, 0.05 * k * CFG.foamGain, 7);
@@ -779,93 +779,9 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
   };
 })();
 
-// shaker.js: cobbler shaker as simple line art (same stroke as the glass), at real scale next to the glass.
-// It only shows up to pour, like the bottle did: comes down tipped from above the band, pours, leaves.
-// Local coords: spout tip at (0,0), tin along +y. Scale: rim 300 units ~ 12.5 cm, so 24 units per cm.
-(function (root) {
-  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-  const prog = (t, a, d) => clamp((t - a) / d, 0, 1);
-  const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const eout = t => 1 - Math.pow(1 - t, 3), ein = t => t * t * t;
-  const lerp = (a, b, u) => a + (b - a) * u;
-  const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  // ~21 cm tall, 8.8 cm across the tin lip, 2.2 cm spout
-  const NECK = 29, DOME = 154, LIP0 = 166, LIP1 = 174, BASE = 498, LEN = 504;
-  function hw(y) {
-    if (y < NECK) return 26;
-    if (y < DOME) { const u = (y - NECK) / (DOME - NECK), e = u * u * (3 - 2 * u); return 26 + 74 * Math.pow(e, 0.8); }
-    if (y < LIP0) return 100;
-    if (y < LIP1) return 106;
-    if (y < BASE) return 104 - 22 * (y - LIP1) / (BASE - LIP1);
-    return 76 + 6 * Math.sqrt(Math.max(0, 1 - ((y - BASE) / (LEN - BASE)) ** 2));
-  }
-  const W = 108;
-  function outline() {
-    const R = [], L = [];
-    for (let y = 0; y <= LEN; y += 2) { const w = hw(y); R.push([w, y]); L.push([-w, y]); }
-    const p = new Path2D(); const all = R.concat(L.reverse());
-    p.moveTo(all[0][0], all[0][1]); for (let i = 1; i < all.length; i++) p.lineTo(all[i][0], all[i][1]); p.closePath();
-    return p;
-  }
-  const seam = (y, w) => `M${-w} ${y} L${w} ${y}`;
-  const LINES = [   // [path, width, opacity]
-    [seam(NECK, 26), 1.8, .6],
-    [seam(LIP0, 100) + ' ' + seam(LIP1, 106), 1.8, .6],
-    [seam(BASE, 82), 1.8, .5],
-  ];
-  const HL = ['M-74 196 C-77 290 -70 390 -64 470', 'M-44 70 C-62 92 -74 116 -82 140'];
-
-  const MOUTH = [222, 258], HAND = 330;
-  const rotv = (deg, x, y) => { const r = deg * Math.PI / 180; return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]; };
-  function pose(t) {
-    const T = LIQ.T;
-    const hand = (rot, m) => { const v = rotv(rot, 0, HAND); return [m[0] + v[0], m[1] + v[1]]; };
-    const mouthFrom = (H, rot) => { const v = rotv(rot, 0, HAND); return [H[0] - v[0], H[1] - v[1]]; };
-    if (t < T.POUR_A) {
-      const H1 = hand(128, MOUTH), H0 = [H1[0] - 70, H1[1] - 980];
-      const u = prog(t, 0.95, T.POUR_A - 0.95);
-      const H = [lerp(H0[0], H1[0], eout(u)), lerp(H0[1], H1[1], eout(u))];
-      const rot = 40 + 88 * eio(prog(u, 0.42, 0.58));
-      const m = mouthFrom(H, rot); return { x: m[0], y: m[1], rot, p: 0, vis: u > 0 ? 1 : 0 };
-    }
-    if (t <= T.POUR_B) return { x: MOUTH[0], y: MOUTH[1], rot: 128 + 18 * sstep(T.POUR_A, T.POUR_B, t), p: 1, vis: 1 };
-    const u = prog(t, T.POUR_B, 1.0), Hs = hand(146, MOUTH);
-    const rot = 146 - 106 * eio(prog(u, 0, 0.5));
-    const H = [lerp(Hs[0], Hs[0] - 50, ein(u)), lerp(Hs[1], Hs[1] - 1000, ein(u))];
-    const m = mouthFrom(H, rot); return { x: m[0], y: m[1], rot, p: 0, vis: u < 1 ? 1 : 0 };
-  }
-
-  function Shaker() { this.img = null; this.k = 0; }
-  // drawn once per size: the glow strokes are the expensive part
-  Shaker.prototype.prerender = function (k) {
-    const pad = 14, c = document.createElement('canvas');
-    c.width = Math.ceil((2 * W + 2 * pad) * k); c.height = Math.ceil((LEN + 2 * pad) * k);
-    const g = c.getContext('2d');
-    g.setTransform(k, 0, 0, k, (W + pad) * k, pad * k); g.lineCap = 'round'; g.lineJoin = 'round';
-    const body = outline();
-    g.fillStyle = 'rgba(36,23,15,.82)'; g.fill(body);           // opaque-ish: it's steel, not glass
-    g.fillStyle = 'rgba(255,250,235,.05)'; g.fill(body);
-    const stroke = (p, w, o) => {
-      g.globalAlpha = o; g.strokeStyle = 'rgba(246,200,120,.35)'; g.shadowColor = 'rgba(246,200,120,.6)'; g.shadowBlur = 7 * k; g.lineWidth = w; g.stroke(p);
-      g.shadowColor = 'rgba(255,248,236,.9)'; g.shadowBlur = 1.5 * k; g.strokeStyle = '#F4ECD9'; g.stroke(p);
-      g.shadowBlur = 0; g.globalAlpha = 1;
-    };
-    stroke(body, 2.6, 1);
-    LINES.forEach(([d, w, o]) => stroke(new Path2D(d), w, o));
-    HL.forEach((d, i) => stroke(new Path2D(d), i ? 2.2 : 3, i ? .4 : .55));
-    this.img = c; this.k = k; this.ox = W + pad; this.oy = pad;
-  };
-  Shaker.prototype.draw = function (ctx, t, alpha) {
-    const P = pose(t); if (!P.vis || !this.img) return;
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(P.x, P.y); ctx.rotate(P.rot * Math.PI / 180);
-    ctx.drawImage(this.img, -this.ox, -this.oy, this.img.width / this.k, this.img.height / this.k);
-    ctx.restore();
-  };
-  root.SHAKER = { Shaker, pose, MOUTH, LEN, hw };
-})(typeof window !== 'undefined' ? window : this);
-
 // scene.js: the Margaritas pour as one transparent canvas, for the homepage drinks band.
-// Needs LIQ (sim2.js), LR (liquid_render.js), SHAKER (shaker.js). Scene units = the 540x960 ad frame.
+// Needs LIQ (sim2.js), LR (liquid_render.js). Scene units = the 540x960 ad frame.
+// No pourer on screen: the margarita streams in from above the band's top edge.
 (function () {
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const prog = (t, a, d) => clamp((t - a) / d, 0, 1);
@@ -898,16 +814,18 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
   const STARS = [[146, 396], [212, 409], [300, 411], [372, 403], [180, 368], [330, 366]];
   const STAR = new Path2D('M0 -8 L1.7 -1.7 L8 0 L1.7 1.7 L0 8 L-1.7 1.7 L-8 0 L-1.7 -1.7 Z');
 
+  const SRC = [252, 96];   // just above the top of the canvas box
+  function pourPose(t) { const T = LIQ.T; return { x: SRC[0], y: SRC[1], rot: 174, p: t >= T.POUR_A && t <= T.POUR_B ? 1 : 0 }; }
+
   function Scene(canvas, opts) {
     opts = opts || {};
     this.cv = canvas; this.ctx = canvas.getContext('2d');
-    this.box = opts.box || [-200, -200, 670, 890];   // x, y, w, h in scene units
-    this.offset = opts.offset == null ? 0.9 : opts.offset;   // scene time 0 = ad time 0.9 (just before the shaker comes in)
-    // a shaken margarita: steady strained pour (no bottle glugs), fine bubbles in the stream, a light froth that stays
-    LIQ.cfg.glug = 0.15; LIQ.cfg.foamDecay = 0.12; LIQ.cfg.foamGain = 2.4; LR.opts.flecks = 1;
-    LIQ.setPose(SHAKER.pose, SHAKER.MOUTH);
+    this.box = opts.box || [80, 120, 380, 570];   // x, y, w, h in scene units: the glass, plus room above for the stream
+    this.offset = opts.offset == null ? 1.5 : opts.offset;   // scene time 0 = ad time 1.5, just before the pour
+    // steady pour (barely any glug), a light froth that stays
+    LIQ.cfg.glug = 0.15; LIQ.cfg.foamDecay = 0.4; LIQ.cfg.foamGain = 1.6; LIQ.cfg.streamW = 1.5; LR.opts.flecks = 0;
+    LIQ.setPose(pourPose, SRC);
     this.sim = new LIQ.Sim();
-    this.shaker = new SHAKER.Shaker();
     this.icon = opts.icon ? new Path2D(opts.icon) : null;
     this.maxS = opts.maxS || 2;
     this.resize();
@@ -937,7 +855,6 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
     FRONT.forEach(([n, w, o]) => stroke(fg, G[n], w, o));
     G.HL.forEach((d, i) => stroke(fg, d, i ? 2.2 : 3, i ? .4 : .55));
     this.back = bc; this.front = fc;
-    this.shaker.prerender(this.k);
   };
   Scene.prototype.render = function (s) {
     const t = s + this.offset, ctx = this.ctx, k = this.k, ts = Math.max(0, t);
@@ -957,7 +874,6 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
     STARS.forEach(([x, y], i) => { const p = prog(t, 4.6 + i * .08, .45), sc = Math.sin(p * Math.PI) * 1.1; if (sc <= 0.01) return;
       ctx.save(); ctx.translate(x, y); ctx.rotate(p * Math.PI / 2); ctx.scale(sc, sc); ctx.fill(STAR); ctx.restore(); });
     ctx.restore();
-    this.shaker.draw(ctx, t, 1);
   };
   window.MargScene = Scene;
 })();
@@ -968,7 +884,7 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
   if (!fig || !window.requestAnimationFrame) return;
   var cv = fig.querySelector('canvas'); if (!cv || !cv.getContext) return;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var END = 7.8, scene = null, raf = 0, t0 = 0, elapsed = 0, playing = false, done = false, leftAt = 0, inView = false;
+  var END = 7.2, scene = null, raf = 0, t0 = 0, elapsed = 0, playing = false, done = false, leftAt = 0, inView = false;
   var times = [], scale = 0;
   function frame(now) {
     if (!playing) return;
@@ -984,7 +900,7 @@ var AGAVE = "M60 104 C44.6 104.8 27 101.2 11.7 95.5 C28 95.3 45.8 97.9 60 104 Z 
   function play() { if (playing || !scene) return; if (done) { elapsed = 0; done = false; } playing = true; t0 = performance.now(); raf = requestAnimationFrame(frame); }
   function pause() { if (!playing) return; playing = false; cancelAnimationFrame(raf); elapsed += (performance.now() - t0) / 1000; }
   function start() {
-    try { scene = new MargScene(cv, { icon: AGAVE, maxS: window.innerWidth < 700 ? 1.4 : 2 }); } catch (e) { return; }
+    try { scene = new MargScene(cv, { icon: AGAVE, maxS: window.innerWidth < 700 ? 1.8 : 2 }); } catch (e) { return; }
     scale = Math.min(scene.maxS, Math.max(0.6, scene.k)); fig.classList.add('live');
     if (reduce) { scene.render(END); return; }
     scene.render(0);
