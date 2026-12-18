@@ -285,15 +285,15 @@ def build_menu():
 
 # ---------------------------------------------------------------- homepage
 PHOTO_BAND = '''<section class="s-sea slat" aria-labelledby="h-sea">
-<img class="s-sea-p1" src="assets/img/plate-shrimp-fajitas.webp" alt="Shrimp fajitas with peppers and onions" loading="lazy" width="500" height="488">
-<img class="s-sea-salsa" src="assets/img/bowl-salsa.webp" alt="" loading="lazy" width="200" height="200">
+<img class="s-sea-p1" src="assets/img/camarones-platter.webp" alt="Camarones platter: grilled shrimp with mushrooms, Mexican rice and salad" loading="lazy" width="800" height="489">
+<img class="s-sea-salsa" src="assets/img/lime-wedge.webp" alt="" loading="lazy" width="180" height="121">
 <div class="s-sea-in">
 <p class="s-sea-kicker stk">Mariscos</p>
 <h2 class="s-sea-h" id="h-sea">Fresh from the coast</h2>
 <p class="s-sea-p">Camarones a la diabla, aguachile, ceviche and whole fried mojarra.</p>
 <a class="btn btn-c" href="menu.html#seafood">See the seafood</a>
 </div>
-<img class="s-sea-p2" src="assets/img/plate-camarones-rice.webp" alt="Camarones with Mexican rice, salad and lime" loading="lazy" width="495" height="500">
+<img class="s-sea-p2" src="assets/img/mojarra.webp" alt="Whole fried mojarra on foil with lime" loading="lazy" width="800" height="629">
 </section>
 '''
 
