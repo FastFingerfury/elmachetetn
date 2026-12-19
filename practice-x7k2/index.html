@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>El Machete register trainer</title>
 <meta name="claude:search" content="A practice copy of a restaurant point-of-sale register for a Mexican restaurant. Open tables on a floor plan, ring color-coded menu items onto checks, use check actions, take cash or card payment, and review orders and transactions, or run timed drills that ask you to ring in a random order. It looks like a tablet POS screen with a menu grid on the left and the open check on the right.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9ecec,#14181a);--pane:light-dark(#f4f6f6,#1d2225);--tile:light-dark(#e1e5e5,#2a3034);--tileh:light-dark(#d4d9d9,#343b40);--ink:light-dark(#1d2327,#e8ecee);--mute:light-dark(#687176,#9aa3a8);--line:light-dark(#d1d6d6,#333a3f);--acc:light-dark(#3d4fd8,#8b98ff);--dark:light-dark(#1b1d1f,#0b0c0d);--frame:#0e0f10;--red:light-dark(#c62828,#ff7b7b)}
+:root{color-scheme:light dark;--bg:light-dark(#e9ecec,#14181a);--pane:light-dark(#f4f6f6,#1d2225);--tile:light-dark(#e1e5e5,#2a3034);--tileh:light-dark(#d4d9d9,#343b40);--ink:light-dark(#1d2327,#e8ecee);--mute:light-dark(#687176,#9aa3a8);--line:light-dark(#d1d6d6,#333a3f);--acc:light-dark(#3d4fd8,#8b98ff);--dark:light-dark(#1b1d1f,#0b0c0d);--frame:#0e0f10;--goBg:light-dark(#1b1d1f,#e8ecee);--goInk:light-dark(#fff,#111);--red:light-dark(#c62828,#ff7b7b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.35 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
@@ -30,7 +30,7 @@ header button.on{background:#f2c84b;color:#111}
 .top{display:flex;align-items:center;gap:12px;min-height:44px}
 .crumb{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--mute);flex:1;overflow:hidden;white-space:nowrap}
 .crumb b{color:var(--ink);font-weight:600;border-bottom:2px solid var(--acc);padding-bottom:4px;overflow:hidden;text-overflow:ellipsis}
-.crumb button{color:var(--mute)}
+.crumb button,.crumb span{color:var(--mute);flex:none}.crumb b{flex:0 1 auto;min-width:0}
 .tab{color:var(--mute);padding:6px 2px 4px}
 .tab.on{color:var(--ink);border-bottom:2px solid var(--acc);font-weight:600}
 .round{width:44px;height:44px;border-radius:50%;background:var(--tile);display:grid;place-items:center;flex:none}
@@ -78,7 +78,7 @@ aside h2{margin:0;font-size:22px;font-weight:600}
 .pay button{min-height:48px;border-radius:999px;font-weight:600}
 .pay .ic{width:48px;flex:none;background:var(--tile)}
 .pay .save{flex:1;background:var(--tile)}
-.pay .go{flex:1.4;background:var(--dark);color:#fff}
+.pay .go{flex:1.4;background:var(--goBg);color:var(--goInk)}
 .pay button:disabled{opacity:.4;cursor:default}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:auto;flex:1;align-content:start;padding-top:4px}
 .acts h4{grid-column:1/-1;margin:10px 0 0;font-size:13px;color:var(--mute);font-weight:600}
@@ -97,7 +97,7 @@ aside h2{margin:0;font-size:22px;font-weight:600}
 .fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .fbar .pill{background:var(--tile);border-radius:999px;padding:10px 16px;min-height:44px}
 .fbar .pill:disabled{opacity:.4}
-.fbar .done{background:var(--dark);color:#fff}
+.fbar .done{background:var(--goBg);color:var(--goInk)}
 .split{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;min-height:100%}
 .side button{display:flex;justify-content:space-between;width:100%;padding:12px;border-radius:10px;color:var(--ink);min-height:44px}
 .side button.on{background:var(--tile)}
@@ -115,7 +115,7 @@ aside h2{margin:0;font-size:22px;font-weight:600}
 .det h3{font-size:22px;margin:0 0 14px}
 .det .tips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 16px}
 .det .tips button{padding:10px 16px;border-radius:999px;background:var(--tile);min-height:44px}
-.det .tips button.on{background:var(--dark);color:#fff}
+.det .tips button.on{background:var(--goBg);color:var(--goInk)}
 .det .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
 .det .two button{border:1px solid var(--line);min-height:52px;border-radius:8px}
 .det .lbl{font-size:12px;color:var(--mute);font-weight:600;margin:14px 0 6px}
@@ -137,7 +137,7 @@ aside h2{margin:0;font-size:22px;font-weight:600}
 .box input{font:inherit;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .r2{display:flex;gap:8px;flex-wrap:wrap}
 .r2 button{flex:1 1 30%;min-height:48px;border-radius:10px;background:var(--tile);font-weight:600}
-.r2 button.pri{background:var(--dark);color:#fff}
+.r2 button.pri{background:var(--goBg);color:var(--goInk)}
 .big{font-size:30px;font-weight:700}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px}
 .keys button{min-height:60px;border-radius:10px;background:var(--tile);font-size:22px}
@@ -271,9 +271,9 @@ function topBar(){
   if(tab==='orders')return `<div class="crumb"><b style="border:0;font-size:22px">Orders</b></div>`;
   if(tab==='tx')return `<div class="crumb"><b style="border:0;font-size:22px">Transactions</b></div>`;
   if(tab==='more')return '';
-  if(!cat&&!group&&!q&&tab==='menu'&&!top.search)return `<div class="crumb"><button class="tab ${top.kp?'on':''}" id="kp">Keypad</button><button class="tab ${top.kp?'':'on'}" id="hm">El Machete (Dandridge)</button></div>${tools}`;
+  if(!cat&&!group&&!q&&tab==='menu'&&!top.search)return `<div class="crumb"><button class="tab ${top.kp?'on':''}" id="kp">Keypad</button><button class="tab ${top.kp?'':'on'}" id="hm">Menu</button></div>${tools}`;
   if(top.search)return `${back}<div class="crumb"><b>Search</b></div>`;
-  return `${back}<div class="crumb"><button id="hm">El Machete (Dandridge)</button>›${group?`<button id="catcrumb">${esc(cat.name)}</button>›<b>${esc(group)}</b>`:`<b>${esc(cat.name)}</b>`}</div>${tools}`;
+  return `${back}<div class="crumb">${group?`<button id="catcrumb">${esc(cat.name)}</button><span>›</span><b>${esc(group)}</b>`:`<b>${esc(cat.name)}</b>`}</div>${tools}`;
 }
 function top(){}
 function home(){
