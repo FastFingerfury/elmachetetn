@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>El Machete register trainer</title>
+<meta name="claude:search" content="A practice copy of a restaurant point-of-sale register for a Mexican restaurant. Open tables on a floor plan, ring color-coded menu items onto checks, use check actions, take cash or card payment, and review orders and transactions, or run timed drills that ask you to ring in a random order. It looks like a tablet POS screen with a menu grid on the left and the open check on the right.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ecec,#14181a);--pane:light-dark(#f4f6f6,#1d2225);--tile:light-dark(#e1e5e5,#2a3034);--tileh:light-dark(#d4d9d9,#343b40);--ink:light-dark(#1d2327,#e8ecee);--mute:light-dark(#687176,#9aa3a8);--line:light-dark(#d1d6d6,#333a3f);--acc:light-dark(#3d4fd8,#8b98ff);--dark:light-dark(#1b1d1f,#0b0c0d);--frame:#0e0f10;--red:light-dark(#c62828,#ff7b7b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.35 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px 14px;padding:8px 16px;color:#cfd4d6;font-size:13px;flex-wrap:wrap}
+header b{color:#fff;font-size:14px}
+header .sp{flex:1}
+header button{background:#2a2e31;color:#fff;border-radius:999px;padding:8px 14px;min-height:36px}
+header button.on{background:#f2c84b;color:#111}
+.drill{background:#f2c84b;color:#111;padding:10px 16px;display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;font-weight:600}
+.drill[hidden]{display:none}
+.drill span{font-weight:400}.drill .sp{flex:1}
+.drill button{background:#111;color:#fff;border-radius:999px;padding:8px 14px}
+.screen{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;background:var(--bg);margin:0 10px 6px;border-radius:18px;overflow:hidden;min-height:600px}
+.screen.full{grid-template-columns:1fr}.screen.full aside{display:none}
+.main{display:flex;flex-direction:column;padding:14px 16px 0}
+.top{display:flex;align-items:center;gap:12px;min-height:44px}
+.crumb{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--mute);flex:1;overflow:hidden;white-space:nowrap}
+.crumb b{color:var(--ink);font-weight:600;border-bottom:2px solid var(--acc);padding-bottom:4px;overflow:hidden;text-overflow:ellipsis}
+.crumb button{color:var(--mute)}
+.tab{color:var(--mute);padding:6px 2px 4px}
+.tab.on{color:var(--ink);border-bottom:2px solid var(--acc);font-weight:600}
+.round{width:44px;height:44px;border-radius:50%;background:var(--tile);display:grid;place-items:center;flex:none}
+.round svg{width:20px;height:20px}
+.body{flex:1;overflow:auto;padding:14px 0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start}
+.t{min-height:62px;border-radius:8px;padding:10px 12px;text-align:left;background:var(--tile);display:flex;flex-direction:column;justify-content:center;gap:2px;font-weight:500}
+.t:hover{background:var(--tileh)}
+.t small{color:var(--mute);font-weight:400;font-size:13px}
+.t.cat{color:#fff;font-weight:600;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;font-size:14px}
+.ic{width:14px;height:14px;flex:none;opacity:.9}
+.t.group{background:var(--dark);color:#fff;min-height:110px;justify-content:flex-end;align-items:flex-start}
+.t.group small{color:#c9cdd0}
+.t.act{background:transparent;border:1px solid var(--line);font-weight:400;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+.t.act:hover{background:var(--tile)}
+.t.act small{margin-left:auto}
+.missing{border:2px dashed var(--line);border-radius:10px;color:var(--mute);padding:28px;text-align:center;grid-column:1/-1}
+.brown{background:#8a6131}.red{background:#d8262b}.blue{background:#1f3fd6}.green{background:#2fa52a}.pink{background:#d931c4}.black{background:#151719}
+.brown:hover{background:#7a5429}.red:hover{background:#c11f24}.blue:hover{background:#1a35b9}.green:hover{background:#28911f}.pink:hover{background:#bf27ab}.black:hover{background:#000}
+nav{display:flex;align-items:center;gap:4px;padding:8px 0 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+nav .who{display:flex;align-items:center;gap:8px;color:var(--mute);margin-right:auto;font-size:14px}
+nav .who i{border:1.5px solid var(--mute);border-radius:4px;padding:0 5px;font-style:normal;font-size:11px}
+nav button{padding:10px 12px;border-radius:10px;color:var(--mute);font-size:14px;min-height:44px}
+nav button.on{background:var(--tile);color:var(--ink)}
+aside{background:var(--pane);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:16px;min-height:0}
+aside h2{margin:0;font-size:22px;font-weight:600}
+.sub{color:var(--mute);font-size:13px}
+.ctabs{display:flex;gap:18px;margin:12px 0 8px;border-bottom:1px solid var(--line)}
+.ctabs button{padding:0 0 6px;color:var(--mute)}
+.ctabs button.on{color:var(--ink);border-bottom:2px solid var(--acc);font-weight:600}
+.lines{flex:1;overflow:auto;margin:4px -6px;min-height:120px}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+.ln{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;padding:8px 6px;border-radius:8px;width:100%;text-align:left;align-items:start}
+.ln:hover{background:var(--tile)}
+.ln.sel{background:var(--tile);outline:1px solid var(--acc)}
+.ln .q{color:var(--mute)}
+.ln em{display:block;font-style:italic;color:var(--mute);font-size:13px}
+.ln em.warn{font-style:normal;color:#b5651d;font-size:12px}
+.ln.comp span:last-child{text-decoration:line-through;color:var(--mute)}
+.lnact{display:flex;gap:6px;padding:4px 6px 10px}
+.lnact button{flex:1;background:var(--tile);border-radius:8px;min-height:40px;font-size:14px}
+.tot{border-top:1px solid var(--line);padding-top:10px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;color:var(--mute);font-size:14px}
+.tot b{color:var(--ink);font-size:16px}
+.pay{display:flex;gap:8px;margin-top:12px;align-items:center}
+.pay button{min-height:48px;border-radius:999px;font-weight:600}
+.pay .ic{width:48px;flex:none;background:var(--tile)}
+.pay .save{flex:1;background:var(--tile)}
+.pay .go{flex:1.4;background:var(--dark);color:#fff}
+.pay button:disabled{opacity:.4;cursor:default}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:auto;flex:1;align-content:start;padding-top:4px}
+.acts h4{grid-column:1/-1;margin:10px 0 0;font-size:13px;color:var(--mute);font-weight:600}
+.acts button{background:var(--tile);border-radius:999px;min-height:44px;padding:8px 12px;text-align:left;font-size:14px}
+.acts button:hover{background:var(--tileh)}
+.lock{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink);text-align:center;padding:20px}
+.lock svg{width:44px;height:44px}
+.srch{display:flex;gap:8px}
+.srch input,.input{flex:1;font:inherit;font-size:16px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.floor{position:relative;min-height:440px;height:100%}
+.tb{position:absolute;transform:translate(-50%,-50%);min-width:56px;min-height:56px;padding:6px 8px;border-radius:8px;background:var(--tile);font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px}
+.tb small{font-weight:400;font-size:11px;opacity:.85}
+.tb.busy{background:var(--dark);color:#fff}
+.tb.pick{outline:3px solid var(--acc)}
+.tb.bar{min-width:52px;min-height:44px;font-weight:500}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fbar .pill{background:var(--tile);border-radius:999px;padding:10px 16px;min-height:44px}
+.fbar .pill:disabled{opacity:.4}
+.fbar .done{background:var(--dark);color:#fff}
+.split{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;min-height:100%}
+.side button{display:flex;justify-content:space-between;width:100%;padding:12px;border-radius:10px;color:var(--ink);min-height:44px}
+.side button.on{background:var(--tile)}
+.side small{color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto;gap:12px;padding:14px 8px;border-bottom:1px solid var(--line);align-items:center;width:100%;text-align:left;border-radius:8px}
+.row:hover{background:var(--tile)}
+.row small{display:block;color:var(--mute)}
+.unpaid{color:var(--red);font-size:13px}
+.sect{font-size:13px;color:var(--mute);font-weight:600;padding:12px 8px 6px;border-bottom:1px solid var(--line)}
+.blank{color:var(--mute);text-align:center;padding:60px 20px}
+.blank b{display:block;color:var(--ink);margin-bottom:6px}
+.txl button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;padding:12px 10px;border-radius:10px}
+.txl button.on{background:var(--tile)}
+.txl small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.det h3{font-size:22px;margin:0 0 14px}
+.det .tips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 16px}
+.det .tips button{padding:10px 16px;border-radius:999px;background:var(--tile);min-height:44px}
+.det .tips button.on{background:var(--dark);color:#fff}
+.det .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.det .two button{border:1px solid var(--line);min-height:52px;border-radius:8px}
+.det .lbl{font-size:12px;color:var(--mute);font-weight:600;margin:14px 0 6px}
+.det .li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-left:3px solid var(--mute);border-bottom:1px solid var(--line)}
+.det .li em{display:block;color:var(--mute);font-size:13px}
+.det .sum{display:grid;grid-template-columns:1fr auto;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.det .sum span{padding:10px 12px;border-bottom:1px solid var(--line)}
+.more{max-width:760px}
+.more h3{font-size:24px;margin:0}
+.mode{background:var(--tile);border-radius:10px;padding:12px 16px;margin:14px 0}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.mgrid button{text-align:left;padding:14px 4px;border-bottom:1px solid var(--line);min-height:48px}
+.ver{color:var(--mute);font-size:13px;margin-top:16px}
+.dlg{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.box{background:var(--pane);border-radius:16px;padding:20px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.box h3{margin:0;font-size:19px}
+.box label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.box input{font:inherit;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.r2{display:flex;gap:8px;flex-wrap:wrap}
+.r2 button{flex:1 1 30%;min-height:48px;border-radius:10px;background:var(--tile);font-weight:600}
+.r2 button.pri{background:var(--dark);color:#fff}
+.big{font-size:30px;font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px}
+.keys button{min-height:60px;border-radius:10px;background:var(--tile);font-size:22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:999px;z-index:10;font-weight:500;max-width:92vw;text-align:center}
+.toast[hidden]{display:none}
+.legend{color:#9aa3a8;font-size:12px;padding:0 16px 12px;max-width:110ch}
+@media(max-width:900px){.screen{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line);min-height:420px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.t.group{min-height:80px}.split{grid-template-columns:1fr}.home>*{grid-column:auto!important;grid-row:auto!important}.floor{min-height:520px;min-width:640px}.fwrap{overflow-x:auto}.mgrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.t,.ln,.row{transition:background .12s}}
+</style>
+</head>
+<body>
+<header>
+  <b>El Machete register trainer</b>
+  <span>Practice copy of the Dandridge register (Square for Restaurants). Nothing here charges a card or prints to the kitchen.</span>
+  <span class="sp"></span>
+  <button id="drillBtn">Start a drill</button>
+  <button id="resetBtn">Reset practice data</button>
+</header>
+<div class="drill" id="drill" hidden></div>
+<div class="screen" id="screen">
+  <section class="main">
+    <div class="top" id="top"></div>
+    <div class="body" id="body"></div>
+    <nav>
+      <span class="who"><i>YOU</i> Log out</span>
+      <button data-v="floor">Floor plan</button>
+      <button data-v="menu">Menu</button>
+      <button data-v="orders">Orders</button>
+      <button data-v="tx">Transactions</button>
+      <button data-v="more">More</button>
+    </nav>
+  </section>
+  <aside id="aside"></aside>
+</div>
+<p class="legend">Built from 47 screen photos taken Dec 19. Prices come from the register photos where a button showed one. A price with ≈ comes from the printed dine-in menu and may differ on the register. Items with no price anywhere (cocktails, liquor, Extras, a few drinks) ring in at $0.00 marked "price not photographed". Tax (TN 9.75%) and the 3% credit card surcharge match a real receipt. Auto-gratuity at 18% and the discount list are guesses until those screens are photographed.</p>
+
+<div class="dlg" id="dlg" hidden><div class="box" id="box"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const TAX=0.0975,SUR=0.03,GRAT=0.18;
+// Item forms: 'Name' (price not seen), ['Name',price,note], {g:'Group',items:[...]} sub-folder, {two:'Name'} 2-price item, {n,p,mods:[...]} item with choices
+const CATS=[
+ {id:'botanas',name:'Botanas/Dips',c:'brown',partial:'Fajitas Nachos and Loco Dip are from real receipts. The rest come from the printed menu, so the register buttons may be named differently. Photograph this screen to confirm.',items:[{n:'Fajitas Nachos',p:13,mods:['Chicken Fajitas','Other choices not photographed']},'Loco Dip',['Cheese Dip',7,'printed menu name and price'],['Guacamole Dip',9,'printed menu name and price'],['Chorizo Dip',9,'printed menu name and price'],['Bean Dip',6,'printed menu name and price'],['Loco Shrimp Dip',9,'printed menu name and price'],['Chori Nachos',14,'printed menu name and price'],['Queso Flameado',12,'printed menu name and price'],['Nacho Locos',13,'printed menu name and price'],['Taco Salad',12,'printed menu name and price']]},
+ {id:'alacarte',name:'À La Carte',c:'red',items:['Chile Rellenos with Cheese À La Carte','Bean Burrito with Cheese À La Carte','Grilled Chicken Burrito with Cheese À La Carte','Shrd Chicken Taco a La Carte','Homemade Tamale with Cheese À La Carte','2 Cheese Enchiladas À La Carte','Enchilada','Beef burrito w/ cheese','Shredded Chicken Burrito with Cheese À La Carte','Beef Taco a La Carte','Steak burrito w/ cheese','Chimi Ground Beef A La Carte','Chimi Shredded Chicken A La Carte','Grilled Chicken w/ Cheese','Grilled Steak w/ cheese']},
+ {id:'bev',name:'Beverages',c:'blue',items:['Horchata','Big Homemade Drink','Pepsi','Tea','Pina','Small Coca Mexicana','Diet Pepsi','Unsweet Tea','Jamaica','Big Coca Mexicana','Zero Sugar Pepsi','Half & Half Tea','Jarritos','Sidral Mundet','Starry','Mtn Dew','Sangria','Topo Chico',['Dr. Pepper',3.25],'Lemonade','Coffee','Refill','Water',{g:'Kids Drink',items:null}]},
+ {id:'quesa',name:'Quesadillas- Tacos Mexicanos',c:'green',items:[['Fajita Style Quesadilla',12],'Cheese Quesadilla','Fajita Shrimp Quesadilla','Texas Quesadilla','Quesadilla Asada','Quesadilla Loca',['Quesadilla Rellena',12]]},
+ {id:'tacos',name:'The Famous Street Tacos',c:'brown',items:['Tacos De Asada','Tacos Chorizo','Tacos De Tripa','Tacos De Pollo','Tacos De Carnitas','Tacos De Birria','Tacos Shrimp','Tacos Shrd Chicken','Tacos Al Pastor','Tacos De Lengua',['Street Tacos',0,'$0.00 on the register; printed menu says "Ask us"'],'Tuesday Taco Especial']},
+ {id:'burritos',name:'Burritos, Chimichangas and Enchiladas',c:'red',items:['El Machete Burrito','Burrito Tejano','Enchiladas Verdes','Burrito Mexicano','Burrito De Carne Asada','Burrito Mojado','Enchiladas Rancheras','Enchiladas Suizas','Super Combo Burrito','Chimichangas','Enchiladas Locas']},
+ {id:'fajitas',name:'Our Famous Authentic Fajitas',c:'blue',items:['Fajita Chicken','Fajita Steak','Fajitas Combo for 2','Fajita Mix for 2','Fajita Rancheras for 2','Fajita Rancheras','Parrillada Fajitas for 3','Shrimp Fajitas','Texas Fajitas','Fajita Mix']},
+ {id:'veg',name:'Vegetarian Entrées',c:'green',items:[['Vegetarian Burrito',11],['Veggie Taco Salad',10.99],['Veggie Quesadilla',14],['Vegetarian Fajitas',14],['Vegetarian Chimichanga',13],['Spinach Burrito',11.99]]},
+ {id:'lunchfav',name:'Lunch Favorites',c:'brown',items:[['Pollo Loco Lunch',9.99],['Shrimp Fajitas Lunch',10.99],['Arroz Con Pollo Lunch',null,'price hidden by glare in photo'],['Loco Burrito Lunch',9.99],['Fajitas Lunch',9.99],['Chimichangas Lunch',9.99],'After 3pm Or Sunday Lunch']},
+ {id:'lunchspec',name:'Lunch Specialities',c:'red',items:['Taco Salad Lunch','Huevos Rancheros Lunch','Special Lunch 1','Special Lunch #4','Taco Salad Fajita Lunch','Huevos a La Mexicana Lunch','Special Lunch 2','Speedy Gonzales Lunch','Huevos Con Chorizo Lunch','Special Lunch 3']},
+ {id:'mariscos',name:'Mariscos/Seafood',c:'blue',items:[['Mojarra',15.99],['Shrimp Cocktail',15],['Camarones Platter',17],['Camarones Ranchero Platter',17],['Tostada De Camarón',5.5],'Chicken Shrimp Platter','Steak and Shrimp Platter']},
+ {id:'kids',name:'Little Amigo Meals (Age of 10 and Under)',c:'green',items:[['Kids Corn Dog',8],['Kids Pizza',8],['Kids Cheese Quesadilla',8],['Kids Crunchy Taco',8],['Kids Grilled Cheese',8],['Kids Chicken Tenders',8],['Kids Cheeseburger',8],'Kids Pollo Loco','Kids Chicken Quesadilla']},
+ {id:'desserts',name:'Desserts',c:'pink',items:[['Fried Ice Cream',8],['Churros',8],['Chocolate or Banana Chimichanga',8],['Cheesecake Chimichanga',8],'Flan','Sopapilla','Buñuelos con Nieves']},
+ {id:'house',name:'Specialties of the House',c:'red',items:['Traditional Huarache','Taquitos Mexicanos','Steak & Shrimp Platter','Chori Pollo','Quesabirria','Tacos De Carne Asada','Tamales De Mama','Chuletas De Puerco','Carne Asada','Piña Loca','Chicken Shrimp Platter','Costillas De Res','Chile Rellenos Platter','Carnitas','Molcajete Ranchero','Hawaiian Chicken Platter',['Arroz Con Pollo',15],{two:'Pollo Loco'},'Texas Rice','Quesabirria Tacos',"Tortas Mexicana's",'Steak Loco','El Machete Platter','Pollo a la Plancha','La Arrachera','Quesabirria Thursday Especial']},
+ {id:'bar',name:'Bar Drinks',c:'blue',items:[
+  {g:'Beer Bottle',items:['Modelo Esp','Corona Family Grand','Michelob Ultra','Michelada Importada','Modelo Negra','Tecate','Miller Light','Michelada Domestica','Corona Extra','DOS Amber','Coors Light','Michelada Lunes Especial','Corona Light','XX Lager','Bud Light','Clamato','Corona Premier','Pacifico','Yuengling','Michelada Caguamas','Corona Family','Victoria','Rose']},
+  {g:'Draft Beer',items:['16oz Miller lite Draft','22oz Miller Lite Draft','32oz Miller Lite Draft',['Imported Draft Pitcher',null,'price hidden by glare in photo'],'16oz Ultra Draft','22oz Ultra Draft','32oz Ultra Draft',['Domestic Draft Pitcher',15.99],'16oz Modelo Draft','22oz Modelo Draft','32oz Modelo Draft','16oz DOS XX Draft','22oz DOS XX Draft','32oz DOS XX Draft','Wednesday 16oz beer']},
+  {g:'Liquor',items:['Blue Hawaiian','Bloody Mary','Cantarito','Cayman Jack Margarita','Chona','Como La Flor','Daiquiri','DBL Gin & Tonic','DBL House Shot','DBL Top Shelf Shot','DBL Whiskey & Coke','Flavored Daiquiri','Gin & Tonic','House Shot','Jack Frost Cocktail','La Jefas Mojito','Liquid Marijuana','Long Island Tea','Lupita','Madrazo','Mango Chela','Mango Tajin Margarita','Margaritas','Moscow Mule','OLD Fashioned','Paloma','Passion Mojito','Pina Colada','Regular Mojito','Sex on the Beach','Smirnoff','Tequila Sunrise','Top Shelf Shot','Whiskey & Coke','Whiskey Sour']},
+  {g:'Margaritas',items:['Regular Margarita','Jumbo Margarita','Top Shelf Jumbo Margarita','Top Shelf Regular Margarita','Pitcher of Margarita','Eslabon Margarita','Tajin Mango Margarita','Texas Margarita','Margarita de Sabor','Regular Margarita Especial Mon- Wed']},
+  {g:'Vodka & Gin',items:[['Absolute',8.99],['Bombay',7.99],['Titos Vodka',7.99]]},
+  {g:'Tequila',items:['1942','Don Julio Anejo','Don Julio Repesado','Don Julio Silver','El Charro','Herradura','Patron Anejo','Patron Repesado','Patron Silver','Piedra Azul']},
+  {g:'Rum',items:[['Bacardi',7.99],['Cruzan Rum',7.99],['Malibu',7.99]]},
+  {g:'Whiskey',items:['4 Roses','buffalo Trace','Crown Royal','Evan Williams','George Dickel','JWalker Black','JWalker Blue','JWalker Red','Jack Daniels','Jack Daniels Honey','Jameson','Jim Bean','Jim Bean Honey','Knob Creek','Makers Mark','The Real McCoy']}]},
+ {id:'extras',name:'Extras',c:'green',partial:'One row may be missing between the two Extras photos.',items:['ADD Beef','ADD Chicken','ADD Chorizo','ADD Pineapple','ADD Steak','Cheesy Fries','Cheesy Rice','Shredded Cheese','Corn Tortilla','Flour Tortilla','Fries','Grilled Chicken','Grilled Pina','Rice','Rice & Beans','Side 12 Shrimp','Side 6 Shrimp','Side Beans','Side Charro Beans','Side Cheese Sauce','Side Chiles Toreados','Side Cilantro','Side Corn Tortilla','Side De Avocado','Side Flour Tortilla','Grilled Chicken With Cheese','Side Grilled Steak','Side Nopal','Side of Beans','Salsa 8oz','Side of Jalapeños','Side of Pico De Gallo','Side of Sour Cream','Side Salad','Side Tomate','Side Veggies','Tomate','Side Sweet Plaintain','Steak With Cheese','Salsa 16oz','Salsa 32oz']},
+ {id:'paletas',name:'Paletas',c:'black',items:['Paletas','Bolis','Mangonadas']}
+];
+// Prices from the printed dine-in menu (Dec 18) for buttons whose price the register photos didn't show.
+// The register can differ (Veggie Quesadilla is $14 on the register, $12 printed; lunch is $9.99 vs $10), so these show with ≈.
+const MP={"Loco Dip":8,"Shredded Chicken Burrito with Cheese À La Carte":8,"Steak burrito w/ cheese":10,"2 Cheese Enchiladas À La Carte":8,"Beef burrito w/ cheese":8,"Beef Taco a La Carte":2.5,"Chile Rellenos with Cheese À La Carte":5,"Homemade Tamale with Cheese À La Carte":5,
+"Chicken Shrimp Platter":15,"Steak & Shrimp Platter":22,"Tamales De Mama":15,"Carne Asada":17,"La Arrachera":22,"Chori Pollo":14,"Taquitos Mexicanos":13,"Hawaiian Chicken Platter":13,"Chuletas De Puerco":15,"Chile Rellenos Platter":15,"Piña Loca":22,"Carnitas":15,"Molcajete Ranchero":25,"Costillas De Res":16,"El Machete Platter":15,"Traditional Huarache":15,"Tortas Mexicana's":14,
+"Super Combo Burrito":16,"Chimichangas":14,"Enchiladas Locas":15,"Enchiladas Verdes":14,"Burrito De Carne Asada":13,"El Machete Burrito":15,"Burrito Tejano":15,"Burrito Mojado":15,
+"Texas Quesadilla":16,"Quesadilla Loca":15,"Quesadilla Asada":14,"Fajita Shrimp Quesadilla":15,"Cheese Quesadilla":6,
+"Texas Fajitas":16,"Shrimp Fajitas":17,"Fajitas Combo for 2":27,"Parrillada Fajitas for 3":37,"Fajita Chicken":15,"Fajita Steak":15,"Steak and Shrimp Platter":22,
+"Arroz Con Pollo Lunch":10,"Taco Salad Lunch":9,"Huevos Rancheros Lunch":9,"Special Lunch 1":9,"Special Lunch 2":9,"Special Lunch 3":9,"Special Lunch #4":9,"Taco Salad Fajita Lunch":10,"Huevos a La Mexicana Lunch":9,"Speedy Gonzales Lunch":8,"Huevos Con Chorizo Lunch":10,
+"Pepsi":3.25,"Diet Pepsi":3.25,"Zero Sugar Pepsi":3.25,"Mtn Dew":3.25,"Starry":3.25,"Dr. Pepper":3.25,"Tea":3.25,"Unsweet Tea":3.25,"Half & Half Tea":3.25,"Jamaica":5,"Horchata":5,"Pina":5,"Jarritos":3,"Small Coca Mexicana":4,
+"16oz Miller lite Draft":5,"22oz Miller Lite Draft":6,"32oz Miller Lite Draft":7,"16oz Ultra Draft":5,"22oz Ultra Draft":6,"32oz Ultra Draft":7,"16oz Modelo Draft":6,"22oz Modelo Draft":7,"32oz Modelo Draft":9,"16oz DOS XX Draft":6,"22oz DOS XX Draft":7,"32oz DOS XX Draft":9,
+"Michelob Ultra":5,"Miller Light":5,"Coors Light":5,"Bud Light":5,"Yuengling":5,"Modelo Esp":6,"Modelo Negra":6,"Corona Extra":6,"Corona Light":6,"Corona Premier":6,"Tecate":6,"DOS Amber":6,"XX Lager":6,"Pacifico":6,"Victoria":6};
+const MPNOTE='price from the printed menu, register may differ';
+const COLS=[['botanas','tacos','lunchfav','desserts'],['alacarte','burritos','lunchspec','house','paletas'],['bev','fajitas','mariscos','bar'],['quesa','veg','kids','extras']];
+// floor plan positions in % (from the photo)
+const TABLES=[['D1',20,48],['D2',33,48],['D3',33,66],['D4',20,66],['D5',47,64],['D6',47,51],['D7',47,38],['D8',47,25],['D9',62,22],['D10',62,36],['D11',62,49],['D12',62,62],['D15',72,30],['D14',72,45],['D13',72,58],
+ ...[1,2,3,4,5].map(i=>['Togo '+i,90,18+i*12]),...[1,2,3,4,5,6,7,8,9,10].map(i=>['Bar '+i,14+i*6.6,88])];
+
+const norm0=x=>typeof x==='string'?{n:x,p:null}:Array.isArray(x)?{n:x[0],p:x[1],why:x[2]}:x;
+const norm=x=>{const i=norm0(x);if(i.n&&i.p==null&&MP[i.n]!=null)return{...i,p:MP[i.n],why:MPNOTE,dd:1};return i};
+const byId=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const ALL=[];
+for(const c of CATS)for(const x of (c.items||[]).map(norm)){
+  if(x.g)(x.items||[]).map(norm).forEach(i=>ALL.push({...i,cat:c.name+' › '+x.g}));
+  else if(x.two)ALL.push({n:x.two,p:null,two:1,cat:c.name});
+  else ALL.push({...x,cat:c.name});
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toFixed(2);
+const cents=n=>Math.round(n*100)/100;
+const down=n=>Math.floor(n*100+1e-6)/100;
+const ico='<svg class="ic" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1 1 4.5 8 8l7-3.5zM1 7.5 8 11l7-3.5v2L8 13 1 9.5zm0 3L8 14l7-3.5V12l-7 3.5L1 12z"/></svg>';
+const fresh=()=>({checks:{},cur:null,seq:1,txs:[],drill:null,clock:false});
+
+let S=fresh();
+let tab='menu',cat=null,group=null,ctab='check',sel=-1,q='',keyAmt='',oSide='dine',oTab='active',txSel=null,fl=null;
+
+function save(){window.claude?.hot?.snapshot?.(()=>S);try{localStorage.setItem('emTrainer',JSON.stringify(S))}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+function newCheck(table){const id='c'+(S.seq++);S.checks[id]={id,table:table||null,items:[],togo:/^Togo/.test(table||''),grat:false,disc:0,covers:0,name:'',note:'',created:Date.now()};return id}
+function cur(){if(!S.cur||!S.checks[S.cur])S.cur=newCheck(null);return S.checks[S.cur]}
+function openChecks(){return Object.values(S.checks).filter(c=>c.table)}
+function tableCheck(t){return openChecks().find(c=>c.table===t)}
+
+function totals(c,card){
+  const sub=c.items.reduce((a,l)=>a+(l.comp?0:l.p*l.q),0);
+  const disc=cents(sub*c.disc),base=sub-disc;
+  const grat=c.grat?cents(base*GRAT):0;
+  let sur=0;if(card)sur=down(SUR*(base+base*TAX));
+  const tax=down(TAX*(base+sur));
+  return{sub,disc,grat,sur,tax,total:cents(base+sur+tax+grat)};
+}
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m+' min ago'};
+const clockStr=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+
+/* ---------- main pane ---------- */
+function topBar(){
+  const tools='<button class="round" id="searchBtn" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg></button>';
+  const back='<button class="round" id="back" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 10H4m5-5-5 5 5 5"/></svg></button>';
+  if(tab==='floor')return `<div class="crumb"><b>Dandridge</b></div>${fl?'':'<button class="tab" id="flAct" style="padding:10px 14px;background:var(--tile);border-radius:999px">Actions</button>'}`;
+  if(tab==='orders')return `<div class="crumb"><b style="border:0;font-size:22px">Orders</b></div>`;
+  if(tab==='tx')return `<div class="crumb"><b style="border:0;font-size:22px">Transactions</b></div>`;
+  if(tab==='more')return '';
+  if(!cat&&!group&&!q&&tab==='menu'&&!top.search)return `<div class="crumb"><button class="tab ${top.kp?'on':''}" id="kp">Keypad</button><button class="tab ${top.kp?'':'on'}" id="hm">El Machete (Dandridge)</button></div>${tools}`;
+  if(top.search)return `${back}<div class="crumb"><b>Search</b></div>`;
+  return `${back}<div class="crumb"><button id="hm">El Machete (Dandridge)</button>›${group?`<button id="catcrumb">${esc(cat.name)}</button>›<b>${esc(group)}</b>`:`<b>${esc(cat.name)}</b>`}</div>${tools}`;
+}
+function top(){}
+function home(){
+  let h='';
+  COLS.forEach((col,c)=>col.forEach((id,r)=>{const k=byId[id];h+=`<button class="t cat ${k.c}" style="grid-column:${c+1};grid-row:${r+1}" data-cat="${id}">${ico}${esc(k.name)}</button>`}));
+  const c=cur();
+  h+=`<button class="t act" style="grid-column:4;grid-row:5" data-act="grat">Auto-gratuity${c.grat?'<small>on</small>':''}</button>`;
+  h+=`<button class="t act" style="grid-column:1;grid-row:5" data-act="openfood">Open Food</button>`;
+  h+=`<button class="t cat green" style="grid-column:1/3;grid-row:6" data-act="disc">% Discounts</button>`;
+  h+=`<button class="t act" style="grid-column:3/5;grid-row:6" data-act="split">Split check</button>`;
+  h+=`<button class="t act" style="grid-column:1/3;grid-row:7" data-act="drawer">Open drawer</button>`;
+  h+=`<button class="t act" style="grid-column:3/5;grid-row:7" data-act="openliq">Open Liquor<small>Variable</small></button>`;
+  h+=`<button class="t act" style="grid-column:1/3;grid-row:8" data-act="clock">Clock in/out${S.clock?'<small>clocked in</small>':''}</button>`;
+  h+=`<button class="t act" style="grid-column:3/5;grid-row:8" data-act="togo">To Go${c.togo?'<small>on</small>':''}</button>`;
+  return `<div class="grid home">${h}</div>`;
+}
+function itemTile(i){
+  if(i.g)return `<button class="t group" data-group="${esc(i.g)}">${ico}<span>${esc(i.g)}</span><small>${i.items?i.items.length+' items':'items not photographed'}</small></button>`;
+  if(i.two)return `<button class="t" data-two="${esc(i.two)}">${esc(i.two)}<small>2 Prices</small></button>`;
+  return `<button class="t" data-item="${esc(i.n)}">${esc(i.n)}${i.p!=null?`<small>${i.dd||/printed menu/.test(i.why||'')?'≈ ':''}${money(i.p)}</small>`:''}</button>`;
+}
+function catView(){
+  let items=cat.items;
+  if(group){items=cat.items.map(norm).find(x=>x.g===group).items;if(!items)return `<div class="missing">The ${esc(group)} items aren't in the photos yet. Snap this screen next time and I'll fill it in.</div>`}
+  return `<div class="grid">${items.map(norm).map(itemTile).join('')}${!group&&cat.partial?`<div class="missing">${esc(cat.partial)}</div>`:''}</div>`;
+}
+function keypadView(){
+  return `<div class="big" style="margin:8px 0 14px">${money((+keyAmt||0)/100)}</div><div class="keys">${[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k=>`<button data-key="${k}">${k}</button>`).join('')}</div><div class="r2" style="max-width:420px;margin-top:10px"><button class="pri" data-act="keyadd">Add custom amount</button></div>`;
+}
+function searchView(){
+  const hits=q?ALL.filter(i=>i.n.toLowerCase().includes(q.toLowerCase())).slice(0,48):[];
+  return `<div class="srch"><input id="sq" class="input" value="${esc(q)}" placeholder="Search items" autocomplete="off"></div><div class="grid" style="margin-top:12px">${hits.map(i=>i.two?`<button class="t" data-two="${esc(i.n)}">${esc(i.n)}<small>${esc(i.cat)} · 2 Prices</small></button>`:`<button class="t" data-item="${esc(i.n)}">${esc(i.n)}<small>${esc(i.cat)}${i.p!=null?' · '+money(i.p):''}</small></button>`).join('')}</div>${q&&!hits.length?'<p class="blank">No items match.</p>':''}`;
+}
+function floorView(){
+  const bar=fl?`<div class="fbar" style="margin-bottom:10px">${['Print','Move','Assign','Void','Comp','Merge','Unmerge'].map(a=>`<button class="pill" data-fl="${a}" ${fl.t?'':'disabled'}>${a}</button>`).join('')}<span style="flex:1"></span><button class="pill done" data-fl="Done">Done</button></div><p class="sub" style="margin:0 0 8px">${fl.msg||'Tap an open table to pick it.'}</p>`:'';
+  return bar+`<div class="fwrap"><div class="floor">${TABLES.map(([n,x,y])=>{const c=tableCheck(n);return `<button class="tb ${c?'busy':''} ${/^Bar/.test(n)?'bar':''} ${fl&&fl.t===n?'pick':''}" style="left:${x}%;top:${y}%" data-table="${n}">${n.replace(' ','<br>')}${c?`<small>${Math.max(0,Math.round((Date.now()-c.created)/60000))}:${String(Math.floor((Date.now()-c.created)/1000)%60).padStart(2,'0')}</small>`:''}</button>`}).join('')}</div></div>`;
+}
+function ordersView(){
+  const act=openChecks(),paid=S.txs.filter(t=>!t.refunded);
+  const sides=[['all','All orders',act.length+paid.length],['dine','Dine-in',act.length+paid.length],['self','Self-serve'],['pickup','Pickup'],['delivery','Delivery'],['ship','Shipments'],['other','Other']];
+  let right;
+  if(oSide==='all'||oSide==='dine'){
+    const tabs=[['active',`Active (${act.length})`],['paid',`Paid (${paid.length})`],['closed','Closed']];
+    const list=oTab==='active'?act.map(c=>{const t=totals(c);return `<button class="row" data-open="${c.id}"><span><b>${esc(c.table)}</b><small>Point of Sale, You</small></span><span>${c.togo?'To Go':'Dining Room, For Here'}, Created ${ago(c.created)}<small>${c.items.reduce((a,l)=>a+l.q,0)} items${c.name?' · '+esc(c.name):''}</small></span><span style="text-align:right"><b>${money(t.total)}</b><br><span class="unpaid">Unpaid</span></span></button>`}).join('')
+      :oTab==='paid'?paid.map(t=>`<button class="row" data-tx="${t.id}"><span><b>${esc(t.table||'No table')}</b><small>${t.tender}</small></span><span>${esc(t.items.map(l=>(l.q>1?l.q+'× ':'')+l.n).join(', '))}</span><b>${money(t.total+t.tip)}</b></button>`).join(''):'';
+    right=`<div class="r2" style="gap:18px;margin-bottom:12px">${tabs.map(([k,l])=>`<button class="tab ${oTab===k?'on':''}" data-otab="${k}" style="flex:none;background:none;min-height:0;font-weight:${oTab===k?600:400}">${l}</button>`).join('')}</div><div class="sect">Your checks (${oTab==='active'?act.length:oTab==='paid'?paid.length:0})</div>${list||`<div class="blank"><b>Nothing here yet</b>Open a table from the floor plan to see it in Active.</div>`}`;
+  }else{
+    const nm={self:'self-serve',pickup:'pickup',delivery:'delivery',ship:'to do shipment',other:'other'}[oSide];
+    right=`<div class="blank"><b>There are no active ${nm} orders</b>Looks like you don't have any active ${nm} orders yet. When you do, they will show up here.</div>`;
+  }
+  return `<div class="split"><div class="side">${sides.map(([k,l,n])=>`<button class="${oSide===k?'on':''}" data-oside="${k}">${l}<small>${n??''}</small></button>`).join('')}</div><div>${right}</div></div>`;
+}
+function txView(){
+  if(!S.txs.length)return `<div class="blank"><b>No practice transactions yet</b>Ring up a check and press Pay. It shows up here like the real Transactions screen, with tip buttons, refund and reprint.</div>`;
+  const t=S.txs.find(x=>x.id===txSel)||S.txs[S.txs.length-1];txSel=t.id;
+  const list=S.txs.slice().reverse().map(x=>`<button class="${x.id===t.id?'on':''}" data-tx="${x.id}"><b>${x.refunded?'Refunded ':''}${money(x.total+x.tip)}</b><span class="sub">${clockStr(x.time)}</span><small>${x.tip?money(x.tip)+' tip, ':''}${esc(x.items.map(l=>l.n+(l.q>1?' × '+l.q:'')).join(', '))}</small></button>`).join('');
+  const card=t.tender==='Card';
+  return `<div class="split" style="grid-template-columns:minmax(0,300px) minmax(0,1fr)"><div class="txl"><div class="sect" style="padding-left:10px">Today, ${new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}</div>${list}</div>
+  <div class="det"><h3>${money(t.total+t.tip)} Sale${t.refunded?' (refunded)':''}</h3>
+  ${card?`<div class="lbl">TIP AMOUNT FOR PRACTICE CARD</div><div class="tips">${[.18,.2,.25].map(p=>`<button data-tip="${p}" class="${t.tipPct===p?'on':''}">${p*100}%</button>`).join('')}<button data-tip="custom" class="${t.tipPct==='custom'?'on':''}">Custom</button>${t.tip?`<span class="sub">Tip ${money(t.tip)}</span>`:''}</div>`:''}
+  <div class="two"><button data-txa="refund">Issue refund</button><button data-txa="New receipt">New receipt</button><button data-txa="Reprint ticket">Reprint ticket</button><button data-txa="Print gift receipt">Print gift receipt</button></div>
+  <div class="lbl">${card?'CARD':'CASH'} PAYMENT · YOU, ${clockStr(t.time)}</div>
+  <div class="li"><span>${card?'Practice card':'Cash'}${t.change?` · change ${money(t.change)}`:''}</span><span>${money(t.total)}</span></div>
+  <div class="lbl">TICKET: ${esc(t.table||'—')}</div>
+  <div class="lbl">ITEMS AND SERVICES ${t.togo?'TO GO':'FOR HERE'}</div>
+  ${t.items.map(l=>`<div class="li"><span>${l.q>1?l.q+' × ':''}${esc(l.n)}${l.mod?`<em>${esc(l.mod)}</em>`:''}${l.comp?'<em>Comped</em>':''}</span><span>${money(l.comp?0:l.p*l.q)}</span></div>`).join('')}
+  <div class="lbl">TOTAL</div>
+  <div class="sum"><span>Subtotal</span><span>${money(t.sub)}</span>${t.disc?`<span>Discount</span><span>−${money(t.disc)}</span>`:''}${t.sur?`<span>Credit card surcharge (3%)</span><span>${money(t.sur)}</span>`:''}<span>TN Tax (9.75%)</span><span>${money(t.tax)}</span>${t.grat?`<span>Auto-gratuity</span><span>${money(t.grat)}</span>`:''}<span><b>Total</b></span><span><b>${money(t.total)}</b></span></div></div></div>`;
+}
+const MORE=['Items','Cash Management','Shift reports','Live sales','Close of day','Customers','Staff','Reports','Inventory','Online','Invoices','Estimates','Contracts','Payment links','Notifications','Suggest a feature',"What's New",'Support','Messages','Settings'];
+function moreView(){
+  return `<div class="more"><h3>Welcome back</h3><div class="sub">El Machete Dandridge</div><div class="mode"><div>Mode</div><div class="sub">Dandridge Mode</div></div><div class="mgrid">${MORE.map(m=>`<button data-more="${esc(m)}">${esc(m)}</button>`).join('')}</div><p class="ver">Square for Restaurants · the real register runs version 7.37</p></div>`;
+}
+
+/* ---------- check pane ---------- */
+function asideView(){
+  const c=cur(),t=totals(c);
+  const head=`<h2>${c.table?esc(c.table):'New Sale'}</h2><div class="sub">${c.covers?c.covers+' Covers':'No Covers'}${c.togo?' · To Go':''}${c.name?' · '+esc(c.name):''}</div><div class="ctabs">${['check','actions','guest'].map(k=>`<button data-ctab="${k}" class="${ctab===k?'on':''}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>`;
+  if(ctab==='guest')return head+`<div class="srch"><input class="input" placeholder="Search" disabled><button class="round" disabled aria-label="Add guest">+</button></div><div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>You'll need permission to search for or create a guest.<span class="sub">Same as the real register on a server login.</span></div>`;
+  if(ctab==='actions'){
+    const A=[['Clear cart'],['Clear check in'],['Move'],['Void check'],['Assign'],['Comp check'],['Split check'],['Reprint ticket'],['Sort cart'],'Details',['Name & notes'],['Fulfillment'],['Cover count'],['Discounts'],['Customer'],['Rewards'],['Auto-gratuity'],['Service charges'],['Menus'],'Other actions',['Calculator'],['Custom amount'],['Gift card'],['Clock in/out'],['Open drawer']];
+    return head+`<div class="acts">${A.map(a=>typeof a==='string'?`<h4>${a}</h4>`:`<button data-ca="${a[0]}">${a[0]}</button>`).join('')}</div>`;
+  }
+  const lines=!c.items.length?'<div class="empty">No items on check</div>':c.items.map((l,i)=>`<button class="ln ${i===sel?'sel':''} ${l.comp?'comp':''}" data-line="${i}"><span class="q">${l.q}</span><span>${esc(l.n)}${l.mod?`<em>${esc(l.mod)}</em>`:''}${l.note?`<em class="warn">${esc(l.note)}</em>`:''}${l.comp?'<em>Comped</em>':''}</span><span>${money(l.p*l.q)}</span></button>${i===sel?`<div class="lnact"><button data-la="minus">−1</button><button data-la="plus">+1</button><button data-la="comp">${l.comp?'Uncomp':'Comp'}</button><button data-la="del">Remove</button></div>`:''}`).join('');
+  return head+`<div class="lines">${lines}</div><div class="tot"><span>Subtotal</span><span>${money(t.sub)}</span>${t.disc?`<span>Discount ${c.disc*100}%</span><span>−${money(t.disc)}</span>`:''}${c.grat?`<span>Auto-gratuity 18%</span><span>${money(t.grat)}</span>`:''}<span>TN Tax (9.75%)</span><span>${money(t.tax)}</span><b>Total</b><b>${money(t.total)}</b></div>
+  <div class="pay"><button class="ic" id="printBtn" aria-label="Print check">⎙</button><button class="save" id="saveBtn" ${c.items.length?'':'disabled'}>${c.table?'Save':'Save to table'}</button><button class="go" id="payBtn" ${c.items.length?'':'disabled'}>Pay</button></div>`;
+}
+
+function render(){
+  const full=tab==='orders'||tab==='tx'||tab==='more';
+  $('screen').classList.toggle('full',full);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+  $('top').innerHTML=topBar();
+  $('body').innerHTML=tab==='floor'?floorView():tab==='orders'?ordersView():tab==='tx'?txView():tab==='more'?moreView():top.search?searchView():top.kp?keypadView():cat?catView():home();
+  if(!full)$('aside').innerHTML=asideView();
+  renderDrill();save();
+}
+
+/* ---------- actions ---------- */
+function add(n,p,extra){
+  const c=cur();const e=extra||{};
+  const ex=c.items.find(l=>l.n===n&&l.p===p&&l.mod===e.mod&&!l.comp);
+  if(ex)ex.q++;else c.items.push({n,p,q:1,mod:e.mod||'',note:e.note||''});
+  sel=-1;ctab='check';render();checkDrill();
+}
+function addItem(n){
+  const it=ALL.find(i=>i.n===n);if(!it)return;
+  if(it.mods)return dialog(`<h3>${esc(n)}</h3><p class="sub">Pick a choice. Only the choices seen on receipts are here so far.</p><div class="r2">${it.mods.map((m,i)=>`<button data-m="${i}">${esc(m)}</button>`).join('')}</div>`,b=>b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{close();add(n,it.p,{mod:it.mods[+x.dataset.m]})}));
+  add(n,it.p??0,it.p==null||it.why?{note:it.why||'price not photographed'}:null);
+}
+function dialog(html,bind){$('box').innerHTML=html;$('dlg').hidden=false;bind?.($('box'));$('box').querySelector('input,button')?.focus()}
+function close(){$('dlg').hidden=true}
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').hidden)close()});
+function form(title,fields,onOk){
+  dialog(`<h3>${title}</h3><form id="f">${fields.map(([id,l,v,t])=>`<label>${l}<input id="${id}" value="${esc(v??'')}" ${t?`inputmode="${t}"`:''} autocomplete="off"></label>`).join('')}<div class="r2" style="margin-top:12px"><button type="button" id="fx">Cancel</button><button class="pri">OK</button></div></form>`,b=>{b.querySelector('#fx').onclick=close;b.querySelector('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(fields.map(([id])=>[id,b.querySelector('#'+id).value]));close();onOk(v)}});
+}
+function pickTable(msg,cb){tab='floor';fl={pickFor:cb,msg};render()}
+function act(a){
+  const c=cur();
+  switch(a){
+  case 'openfood':case 'openliq':{const k=a==='openfood'?'Open Food':'Open Liquor';return form(k,[['nm','Name',k],['pr','Price','','decimal']],v=>add(v.nm||k,parseFloat(v.pr)||0))}
+  case 'togo':c.togo=!c.togo;toast(c.togo?'Check set to To Go':'Check set to For Here');return render();
+  case 'grat':c.grat=!c.grat;toast(c.grat?'Auto-gratuity on (18% is a guess)':'Auto-gratuity off');return render();
+  case 'disc':return dialog(`<h3>Discounts</h3><p class="sub">The real discount list wasn't photographed, so these are stand-ins.</p><div class="r2">${[0,.1,.15,.5].map(d=>`<button data-d="${d}">${d?d*100+'%':'None'}</button>`).join('')}</div>`,b=>b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{c.disc=+x.dataset.d;close();render()}));
+  case 'split':{if(!c.items.length)return toast('Nothing on the check to split');const t=totals(c).total;return dialog(`<h3>Split check evenly</h3><p class="sub">The real split screen wasn't photographed. This shows what each guest owes.</p><div class="r2">${[2,3,4].map(n=>`<button data-n="${n}">${n} ways</button>`).join('')}</div><p id="sp" class="big"></p>`,b=>b.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{const n=+x.dataset.n;b.querySelector('#sp').textContent=n+' × '+money(Math.ceil(t/n*100)/100)}))}
+  case 'drawer':return toast('Cash drawer opened (pretend). It shows as "No Sale" in Transactions on the real one.');
+  case 'clock':S.clock=!S.clock;toast(S.clock?'Clocked in (practice)':'Clocked out (practice)');return render();
+  case 'keyadd':{const p=(+keyAmt||0)/100;if(!p)return toast('Type an amount first');keyAmt='';top.kp=false;return add('Custom amount',p)}
+  }
+}
+function checkAction(a){
+  const c=cur();
+  switch(a){
+  case 'Clear cart':c.items=[];sel=-1;toast('Cart cleared');ctab='check';return render();
+  case 'Move':if(!c.table)return toast('Save this check to a table first');return pickTable('Pick the table to move '+c.table+' to.',t=>{if(tableCheck(t))return toast(t+' already has a check');toast('Moved '+c.table+' to '+t);c.table=t;tab='menu'});
+  case 'Void check':return dialog(`<h3>Void this check?</h3><p class="sub">Use void for mistakes before the guest is served. Comp is for food you're giving away.</p><div class="r2"><button id="vx">Cancel</button><button class="pri" id="vy">Void check</button></div>`,b=>{b.querySelector('#vx').onclick=close;b.querySelector('#vy').onclick=()=>{delete S.checks[c.id];S.cur=null;close();ctab='check';toast('Check voided');render()}});
+  case 'Comp check':c.items.forEach(l=>l.comp=true);toast('Every item comped');ctab='check';return render();
+  case 'Split check':return act('split');
+  case 'Sort cart':c.items.sort((a,b)=>a.n.localeCompare(b.n));ctab='check';return render();
+  case 'Name & notes':return form('Name & notes',[['nm','Check name',c.name],['nt','Notes',c.note]],v=>{c.name=v.nm;c.note=v.nt;render()});
+  case 'Fulfillment':return dialog(`<h3>Fulfillment</h3><div class="r2"><button data-f="0">For Here</button><button data-f="1">To Go</button></div>`,b=>b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{c.togo=x.dataset.f==='1';close();render()}));
+  case 'Cover count':return form('Cover count',[['cv','How many guests at the table?',c.covers||'','numeric']],v=>{c.covers=parseInt(v.cv)||0;render()});
+  case 'Discounts':return act('disc');
+  case 'Auto-gratuity':return act('grat');
+  case 'Custom amount':tab='menu';cat=null;group=null;top.kp=true;top.search=false;return render();
+  case 'Clock in/out':return act('clock');
+  case 'Open drawer':return act('drawer');
+  case 'Reprint ticket':return toast('Ticket reprinted (pretend)');
+  default:return toast(a+' wasn\'t photographed past the button yet');
+  }
+}
+function saveCheck(){
+  const c=cur();
+  if(c.table){S.cur=null;sel=-1;toast('Saved to '+c.table);tab='floor';return render()}
+  pickTable('Pick a table for this check.',t=>{const ex=tableCheck(t);if(ex){ex.items.push(...c.items);delete S.checks[c.id];toast('Added to the open check on '+t)}else{c.table=t;c.togo=c.togo||/^Togo/.test(t);toast('Saved to '+t)}S.cur=null;tab='floor'});
+}
+function pay(){
+  const c=cur(),cash=totals(c,false),card=totals(c,true);
+  dialog(`<h3>Pay ${c.table?esc(c.table):'New Sale'}</h3><div class="tot" style="border:0;padding:0"><span>Cash total</span><b>${money(cash.total)}</b><span>Card total (adds 3% surcharge ${money(card.sur)})</span><b>${money(card.total)}</b></div><div class="r2"><button id="pCash">Cash</button><button class="pri" id="pCard">Card</button></div><button id="pX" style="min-height:44px">Cancel</button>`,b=>{
+    b.querySelector('#pX').onclick=close;
+    b.querySelector('#pCard').onclick=()=>{close();finish(c,card,'Card',0)};
+    b.querySelector('#pCash').onclick=()=>{
+      const T=cash.total,opts=[T,Math.ceil(T),Math.ceil(T/5)*5,Math.ceil(T/10)*10,Math.ceil(T/20)*20,50,100].filter((v,i,a)=>v>=T&&a.indexOf(v)===i).slice(0,5);
+      dialog(`<h3>Cash tendered</h3><p class="sub">Total ${money(T)}. Tap what the guest handed you.</p><div class="r2">${opts.map(v=>`<button data-c="${v}">${money(v)}</button>`).join('')}</div><label>Other amount<input id="ct" inputmode="decimal"></label><div class="r2"><button class="pri" id="cOk">Take other amount</button></div>`,bb=>{
+        const go=v=>{if(!(v>=T))return toast('That is less than the total');close();finish(c,cash,'Cash',cents(v-T));dialog(`<h3>Change due</h3><p class="big">${money(cents(v-T))}</p><div class="r2"><button class="pri" id="ok">Done</button></div>`,x=>x.querySelector('#ok').onclick=close)};
+        bb.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>go(+x.dataset.c));
+        bb.querySelector('#cOk').onclick=()=>go(parseFloat(bb.querySelector('#ct').value));
+      });
+    };
+  });
+}
+function finish(c,t,tender,change){
+  const id='t'+(S.seq++);
+  S.txs.push({id,table:c.table,togo:c.togo,items:c.items,...t,tender,change,tip:0,tipPct:null,time:Date.now(),refunded:false});
+  delete S.checks[c.id];S.cur=null;sel=-1;cat=null;group=null;txSel=id;
+  toast('Paid by '+tender.toLowerCase()+'. '+(tender==='Card'?'Add the tip later in Transactions.':'Check closed.'));
+  tab=c.table?'floor':'menu';render();
+}
+
+/* ---------- drills ---------- */
+function newDrill(){
+  const pool=ALL.filter(i=>!/^(Refill|Water)$/.test(i.n)&&!i.two&&!i.mods);
+  const pick=[];const n=2+Math.floor(Math.random()*3);
+  while(pick.length<n){const i=pool[Math.floor(Math.random()*pool.length)];if(!pick.find(p=>p.n===i.n))pick.push({n:i.n,q:Math.random()<.25?2:1})}
+  S.drill={want:pick,start:Date.now(),done:false,best:S.drill?.best??null};
+  const c=cur();c.items=[];sel=-1;cat=null;group=null;top.search=false;top.kp=false;tab='menu';ctab='check';render();
+}
+function checkDrill(){
+  const d=S.drill;if(!d||d.done)return;const c=cur();
+  const ok=d.want.every(w=>c.items.filter(l=>l.n===w.n).reduce((a,l)=>a+l.q,0)===w.q)&&c.items.every(l=>d.want.some(w=>w.n===l.n));
+  if(ok){d.done=true;d.secs=Math.round((Date.now()-d.start)/1000);if(d.best==null||d.secs<d.best)d.best=d.secs;renderDrill();save()}
+}
+function renderDrill(){
+  const d=S.drill,el=$('drill');$('drillBtn').classList.toggle('on',!!d);$('drillBtn').textContent=d?'Stop drills':'Start a drill';
+  if(!d){el.hidden=true;return}
+  el.hidden=false;
+  el.innerHTML=d.done?`Nice, rung in right in ${d.secs}s.<span>${d.best!=null?'Best: '+d.best+'s':''}</span><span class="sp"></span><button id="dNext">Next order</button>`
+   :`Ring in: <span>${d.want.map(w=>(w.q>1?w.q+'× ':'')+esc(w.n)).join(' · ')}</span><span class="sp"></span><button id="dHint">Hint</button>`;
+}
+
+/* ---------- events ---------- */
+document.body.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.v){tab=d.v;fl=null;if(tab==='menu'){cat=null;group=null;top.search=false}return render()}
+  if(d.cat){cat=byId[d.cat];group=null;top.search=false;top.kp=false;sel=-1;return render()}
+  if(d.group){group=d.group;return render()}
+  if(d.item!=null)return addItem(d.item);
+  if(d.two)return dialog(`<h3>${esc(d.two)}</h3><p class="sub">This item has 2 prices on the register. The amounts weren't in the photo.</p><div class="r2"><button data-pp="1">Price 1</button><button data-pp="2">Price 2</button></div>`,bx=>bx.querySelectorAll('[data-pp]').forEach(x=>x.onclick=()=>{close();add(d.two+' (price '+x.dataset.pp+')',0,{note:'price not photographed'})}));
+  if(d.act)return act(d.act);
+  if(d.ca)return checkAction(d.ca);
+  if(d.ctab){ctab=d.ctab;return render()}
+  if(d.key!=null){if(d.key==='C')keyAmt='';else if(d.key==='⌫')keyAmt=keyAmt.slice(0,-1);else if(keyAmt.length<7)keyAmt+=d.key;return render()}
+  if(d.line!=null){sel=sel===+d.line?-1:+d.line;return render()}
+  if(d.la){const c=cur(),l=c.items[sel];if(!l)return;if(d.la==='plus')l.q++;else if(d.la==='minus'&&l.q>1)l.q--;else if(d.la==='comp')l.comp=!l.comp;else{c.items.splice(sel,1);sel=-1}render();return checkDrill()}
+  if(d.table){
+    const t=d.table,c=tableCheck(t);
+    if(fl&&fl.pickFor){const cb=fl.pickFor;fl=null;cb(t);return render()}
+    if(fl&&fl.merge){if(!c||t===fl.t)return toast('Pick another open table');const a=tableCheck(fl.t);a.items.push(...c.items);delete S.checks[c.id];toast('Merged '+t+' into '+fl.t);fl={t:fl.t};return render()}
+    if(fl&&fl.move){if(c)return toast(t+' already has a check');tableCheck(fl.t).table=t;toast('Moved '+fl.t+' to '+t);fl={t};return render()}
+    if(fl){if(!c)return toast(t+' has no open check');fl={t};return render()}
+    if(c){S.cur=c.id}else{const cc=cur();if(cc.items.length&&!cc.table){cc.table=t;cc.togo=cc.togo||/^Togo/.test(t);S.cur=cc.id}else S.cur=newCheck(t)}
+    tab='menu';cat=null;group=null;top.search=false;ctab='check';return render();
+  }
+  if(d.fl){
+    const a=d.fl;if(a==='Done'){fl=null;return render()}
+    const c=tableCheck(fl.t);if(!c)return;
+    if(a==='Print')return toast('Check for '+fl.t+' printed (pretend)');
+    if(a==='Void'){delete S.checks[c.id];toast(fl.t+' voided');fl={};return render()}
+    if(a==='Comp'){c.items.forEach(l=>l.comp=true);return toast('Everything on '+fl.t+' comped')}
+    if(a==='Move'){fl={t:fl.t,move:1,msg:'Now tap the empty table to move '+fl.t+' to.'};return render()}
+    if(a==='Merge'){fl={t:fl.t,merge:1,msg:'Now tap the table to merge into '+fl.t+'.'};return render()}
+    return toast(a+' wasn\'t photographed past the button yet');
+  }
+  if(d.open){S.cur=d.open;tab='menu';cat=null;ctab='check';return render()}
+  if(d.oside){oSide=d.oside;oTab='active';return render()}
+  if(d.otab){oTab=d.otab;return render()}
+  if(d.tx){txSel=d.tx;tab='tx';return render()}
+  if(d.tip){const t=S.txs.find(x=>x.id===txSel);if(d.tip==='custom')return form('Custom tip',[['tp','Tip amount','','decimal']],v=>{t.tip=cents(parseFloat(v.tp)||0);t.tipPct='custom';render()});t.tipPct=+d.tip;t.tip=cents(t.sub*t.tipPct);return render()}
+  if(d.txa){const t=S.txs.find(x=>x.id===txSel);if(d.txa==='refund'){t.refunded=true;toast('Refunded (practice)');return render()}return toast(d.txa+' (pretend)')}
+  if(d.more)return toast(d.more+' is a manager screen. Not part of the trainer.');
+  switch(b.id){
+    case 'back':if(top.search){top.search=false;q=''}else if(group)group=null;else cat=null;return render();
+    case 'catcrumb':group=null;return render();
+    case 'kp':top.kp=true;return render();
+    case 'hm':top.kp=false;cat=null;group=null;return render();
+    case 'searchBtn':top.search=true;cat=null;group=null;render();return $('sq')?.focus();
+    case 'flAct':fl={};return render();
+    case 'payBtn':return pay();
+    case 'saveBtn':return saveCheck();
+    case 'printBtn':return toast(cur().items.length?'Check printed (pretend)':'Nothing to print');
+    case 'drillBtn':if(S.drill){S.drill=null;return render()}return newDrill();
+    case 'dNext':return newDrill();
+    case 'dHint':return toast(S.drill.want.map(w=>w.n+' → '+ALL.find(i=>i.n===w.n).cat).join('  |  '));
+    case 'resetBtn':return dialog(`<h3>Reset practice data?</h3><p class="sub">Clears every open check, table and practice transaction.</p><div class="r2"><button id="rX">Cancel</button><button class="pri" id="rY">Reset</button></div>`,bx=>{bx.querySelector('#rX').onclick=close;bx.querySelector('#rY').onclick=()=>{S=fresh();close();tab='menu';cat=null;group=null;fl=null;render()}});
+  }
+});
+document.body.addEventListener('input',e=>{if(e.target.id==='sq'){q=e.target.value;const pos=e.target.selectionStart;render();const s=$('sq');s.focus();s.setSelectionRange(pos,pos)}});
+setInterval(()=>{if(tab==='floor'&&$('dlg').hidden)render()},15000);
+
+function start(d){if(!(d&&d.checks)){try{d=JSON.parse(localStorage.getItem('emTrainer')||'null')}catch(e){}}if(d&&d.checks)S={...fresh(),...d};render()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
