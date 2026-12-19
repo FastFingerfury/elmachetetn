@@ -64,7 +64,7 @@
 .s-margscene.live img{visibility:hidden}
 .s-bartext{display:flex;flex-direction:column;align-items:center;gap:14px}
 .s-bar .s-barkick{margin:0;padding:6px 14px;border-radius:999px;background:#E9A23B;color:#24170F;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-4deg);border-width:4px}
-.s-bar .s-barbeat{font-family:Shrikhand,serif;font-size:24px;line-height:1.15;color:#E9A23B;transform:rotate(-3deg)}
+.s-bar .s-barbeat{font-family:Shrikhand,serif;font-size:24px;line-height:1.15;color:#E9A23B;transform:rotate(-3deg);text-wrap:balance}
 .s-rev{padding:56px 0 0;max-width:1280px;margin:0 auto}
 .s-revrow{display:flex;gap:16px;overflow-x:auto;padding:34px 20px 26px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 20px}
 .s-revrow::-webkit-scrollbar{display:none}
