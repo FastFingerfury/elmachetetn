@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9ecec,#14181a);--pane:light-dark(#f4f6f6,#1d2225);--tile:light-dark(#e1e5e5,#2a3034);--tileh:light-dark(#d4d9d9,#343b40);--ink:light-dark(#1d2327,#e8ecee);--mute:light-dark(#687176,#9aa3a8);--line:light-dark(#d1d6d6,#333a3f);--acc:light-dark(#3d4fd8,#8b98ff);--dark:light-dark(#1b1d1f,#0b0c0d);--frame:#0e0f10;--goBg:light-dark(#1b1d1f,#e8ecee);--goInk:light-dark(#fff,#111);--red:light-dark(#c62828,#ff7b7b)}
+:root{color-scheme:light;--bg:light-dark(#e9ecec,#14181a);--pane:light-dark(#f4f6f6,#1d2225);--tile:light-dark(#e1e5e5,#2a3034);--tileh:light-dark(#d4d9d9,#343b40);--ink:light-dark(#1d2327,#e8ecee);--mute:light-dark(#687176,#9aa3a8);--line:light-dark(#d1d6d6,#333a3f);--acc:light-dark(#3d4fd8,#8b98ff);--dark:light-dark(#1b1d1f,#0b0c0d);--frame:#0e0f10;--goBg:light-dark(#1b1d1f,#e8ecee);--goInk:light-dark(#fff,#111);--red:light-dark(#c62828,#ff7b7b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.35 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
@@ -48,8 +48,8 @@ header button.on{background:#f2c84b;color:#111}
 .t.act:hover{background:var(--tile)}
 .t.act small{margin-left:auto}
 .missing{border:2px dashed var(--line);border-radius:10px;color:var(--mute);padding:28px;text-align:center;grid-column:1/-1}
-.brown{background:#8a6131}.red{background:#d8262b}.blue{background:#1f3fd6}.green{background:#2fa52a}.pink{background:#d931c4}.black{background:#151719}
-.brown:hover{background:#7a5429}.red:hover{background:#c11f24}.blue:hover{background:#1a35b9}.green:hover{background:#28911f}.pink:hover{background:#bf27ab}.black:hover{background:#000}
+.brown{background:#6b4f40}.red{background:#d8262b}.blue{background:#2234ec}.green{background:#3f9e35}.pink{background:#c422c4}.black{background:#151719}
+.brown:hover{background:#5c4336}.red:hover{background:#c11f24}.blue:hover{background:#1b2bc9}.green:hover{background:#28911f}.pink:hover{background:#bf27ab}.black:hover{background:#000}
 nav{display:flex;align-items:center;gap:4px;padding:8px 0 12px;border-top:1px solid var(--line);flex-wrap:wrap}
 nav .who{display:flex;align-items:center;gap:8px;color:var(--mute);margin-right:auto;font-size:14px}
 nav .who i{border:1.5px solid var(--mute);border-radius:4px;padding:0 5px;font-style:normal;font-size:11px}
@@ -278,7 +278,7 @@ function topBar(){
 function top(){}
 function home(){
   let h='';
-  COLS.forEach((col,c)=>col.forEach((id,r)=>{const k=byId[id];h+=`<button class="t cat ${k.c}" style="grid-column:${c+1};grid-row:${r+1}" data-cat="${id}">${ico}${esc(k.name)}</button>`}));
+  for(let r=0;r<Math.max(...COLS.map(c=>c.length));r++)COLS.forEach((col,c)=>{const id=col[r];if(!id)return;const k=byId[id];h+=`<button class="t cat ${k.c}" style="grid-column:${c+1};grid-row:${r+1}" data-cat="${id}">${ico}${esc(k.name)}</button>`});
   const c=cur();
   h+=`<button class="t act" style="grid-column:4;grid-row:5" data-act="grat">Auto-gratuity${c.grat?'<small>on</small>':''}</button>`;
   h+=`<button class="t act" style="grid-column:1;grid-row:5" data-act="openfood">Open Food</button>`;
