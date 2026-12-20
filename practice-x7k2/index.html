@@ -22,6 +22,13 @@ header button{background:#2a2e31;color:#fff;border-radius:999px;padding:8px 14px
 header button.on{background:#f2c84b;color:#111}
 .drill{background:#f2c84b;color:#111;padding:10px 16px;display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;font-weight:600}
 .drill[hidden]{display:none}
+.drill button.on{background:#fff;color:#111}
+.hint{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.drill .hint button{background:#fff8de;color:#111;border-radius:10px;padding:10px 12px;text-align:left;display:grid;gap:2px;min-height:56px;border:1px solid #0002}
+.drill .hint button small{font-weight:400;color:#555}.hint button i{font-style:normal;font-size:13px;color:#3d4fd8}
+.drill .hint button.got{background:#e3f4df;opacity:.8}.hint button.got i{display:none}
+.t.hl{outline:3px solid #f2c84b;outline-offset:2px;animation:hlp 1.2s ease-in-out 3}
+@keyframes hlp{50%{outline-color:#d08700;outline-offset:5px}}
 .drill span{font-weight:400}.drill .sp{flex:1}
 .drill button{background:#111;color:#fff;border-radius:999px;padding:8px 14px}
 .screen{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;background:var(--bg);margin:0 10px 6px;border-radius:18px;overflow:hidden;min-height:600px}
@@ -252,9 +259,9 @@ const norm=x=>{const i=norm0(x);if(i.n&&i.p==null&&MP[i.n]!=null)return{...i,p:M
 const byId=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const ALL=[];
 for(const c of CATS)for(const x of (c.items||[]).map(norm)){
-  if(x.g)(x.items||[]).map(norm).forEach(i=>ALL.push({...i,cat:c.name+' › '+x.g}));
+  if(x.g)(x.items||[]).map(norm).forEach(i=>ALL.push({...i,cat:c.name+' › '+x.g,cid:c.id,grp:x.g}));
   else if(x.two)ALL.push({n:x.two,p:null,two:1,cat:c.name});
-  else ALL.push({...x,cat:c.name});
+  else ALL.push({...x,cat:c.name,cid:c.id});
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -267,6 +274,7 @@ const fresh=()=>({checks:{},cur:null,seq:1,txs:[],drill:null,clock:false});
 
 let S=fresh();
 const HH=matchMedia('(max-width:600px)');const mN=m=>Array.isArray(m)?m[0]:m,mP=m=>Array.isArray(m)?m[1]:0;
+let hl=null;
 let tab='menu',cat=null,group=null,ctab='check',sel=-1,q='',keyAmt='',oSide='dine',oTab='active',txSel=null,fl=null;
 
 function save(){window.claude?.hot?.snapshot?.(()=>S);try{localStorage.setItem('emTrainer',JSON.stringify(S))}catch(e){}}
@@ -330,7 +338,7 @@ function home(){
 function itemTile(i){
   if(i.g)return `<button class="t group" data-group="${esc(i.g)}">${ico}<span>${esc(i.g)}</span><small>${i.items?i.items.length+' items':'items not photographed'}</small></button>`;
   if(i.two)return `<button class="t" data-two="${esc(i.two)}">${esc(i.two)}<small>2 Prices</small></button>`;
-  return `<button class="t" data-item="${esc(i.n)}">${esc(i.n)}${i.p!=null?`<small>${i.dd||/printed menu/.test(i.why||'')?'≈ ':''}${money(i.p)}</small>`:''}</button>`;
+  return `<button class="t${hl===i.n?' hl':''}" data-item="${esc(i.n)}">${esc(i.n)}${i.p!=null?`<small>${i.dd||/printed menu/.test(i.why||'')?'≈ ':''}${money(i.p)}</small>`:''}</button>`;
 }
 function catView(){
   let items=cat.items;
@@ -537,7 +545,7 @@ function newDrill(){
   const pick=[];const n=2+Math.floor(Math.random()*3);
   while(pick.length<n){const i=pool[Math.floor(Math.random()*pool.length)];if(!pick.find(p=>p.n===i.n))pick.push({n:i.n,q:Math.random()<.25?2:1})}
   S.drill={want:pick,start:Date.now(),done:false,best:S.drill?.best??null};
-  const c=cur();c.items=[];sel=-1;cat=null;group=null;top.search=false;top.kp=false;tab='menu';ctab='check';render();
+  const c=cur();c.items=[];sel=-1;cat=null;group=null;top.search=false;top.kp=false;tab='menu';ctab=HH.matches?'menu':'check';render();
 }
 function checkDrill(){
   const d=S.drill;if(!d||d.done)return;const c=cur();
@@ -549,7 +557,7 @@ function renderDrill(){
   if(!d){el.hidden=true;return}
   el.hidden=false;
   el.innerHTML=d.done?`Nice, rung in right in ${d.secs}s.<span>${d.best!=null?'Best: '+d.best+'s':''}</span><span class="sp"></span><button id="dNext">Next order</button>`
-   :`Ring in: <span>${d.want.map(w=>(w.q>1?w.q+'× ':'')+esc(w.n)).join(' · ')}</span><span class="sp"></span><button id="dHint">Hint</button>`;
+   :`Ring in: <span>${d.want.map(w=>(w.q>1?w.q+'× ':'')+esc(w.n)).join(' · ')}</span><span class="sp"></span><button id="dHint" class="${d.hint?'on':''}">${d.hint?'Hide hint':'Hint'}</button>${d.hint?`<div class="hint">${d.want.map(w=>{const i=ALL.find(x=>x.n===w.n),have=cur().items.filter(l=>l.n===w.n).reduce((a,l)=>a+l.q,0);return `<button data-go="${esc(w.n)}" class="${have>=w.q?'got':''}"><b>${have>=w.q?'✓ ':''}${w.q>1?w.q+'× ':''}${esc(w.n)}</b><small>${esc(i.cat)}${have&&have<w.q?' · '+have+' of '+w.q+' rung':''}</small><i>Show me ›</i></button>`}).join('')}</div>`:''}`;
 }
 
 /* ---------- events ---------- */
@@ -559,7 +567,8 @@ document.body.addEventListener('click',e=>{
   if(d.v){tab=d.v;fl=null;if(tab==='menu'){cat=null;group=null;top.search=false}return render()}
   if(d.cat){cat=byId[d.cat];group=null;top.search=false;top.kp=false;sel=-1;return render()}
   if(d.group){group=d.group;return render()}
-  if(d.item!=null)return addItem(d.item);
+  if(d.go){const i=ALL.find(x=>x.n===d.go);if(!i)return;tab='menu';fl=null;cat=byId[i.cid];group=i.grp||null;top.search=false;top.kp=false;if(HH.matches)ctab='menu';hl=i.n;render();const t=document.querySelector('.t.hl');t?.scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(d.item!=null){if(hl===d.item)hl=null;return addItem(d.item)}
   if(d.two)return dialog(`<h3>${esc(d.two)}</h3><p class="sub">This item has 2 prices on the register. The amounts weren't in the photo.</p><div class="r2"><button data-pp="1">Price 1</button><button data-pp="2">Price 2</button></div>`,bx=>bx.querySelectorAll('[data-pp]').forEach(x=>x.onclick=()=>{close();add(d.two+' (price '+x.dataset.pp+')',0,{note:'price not photographed'})}));
   if(d.act)return act(d.act);
   if(d.ca)return checkAction(d.ca);
@@ -607,7 +616,7 @@ document.body.addEventListener('click',e=>{
     case 'printBtn':return toast(cur().items.length?'Check printed (pretend)':'Nothing to print');
     case 'drillBtn':if(S.drill){S.drill=null;return render()}return newDrill();
     case 'dNext':return newDrill();
-    case 'dHint':return toast(S.drill.want.map(w=>w.n+' → '+ALL.find(i=>i.n===w.n).cat).join('  |  '));
+    case 'dHint':S.drill.hint=!S.drill.hint;return render();
     case 'resetBtn':return dialog(`<h3>Reset practice data?</h3><p class="sub">Clears every open check, table and practice transaction.</p><div class="r2"><button id="rX">Cancel</button><button class="pri" id="rY">Reset</button></div>`,bx=>{bx.querySelector('#rX').onclick=close;bx.querySelector('#rY').onclick=()=>{S=fresh();close();tab='menu';cat=null;group=null;fl=null;render()}});
   }
 });
