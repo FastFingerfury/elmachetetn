@@ -275,7 +275,7 @@ const fresh=()=>({checks:{},cur:null,seq:1,txs:[],drill:null,clock:false});
 let S=fresh();
 const HH=matchMedia('(max-width:600px)');const mN=m=>Array.isArray(m)?m[0]:m,mP=m=>Array.isArray(m)?m[1]:0;
 let hl=null;
-let tab='menu',cat=null,group=null,ctab='check',sel=-1,q='',keyAmt='',oSide='dine',oTab='active',txSel=null,fl=null;
+let tab='menu',cat=null,group=null,ctab=HH.matches?'menu':'check',sel=-1,q='',keyAmt='',oSide='dine',oTab='active',txSel=null,fl=null;
 
 function save(){window.claude?.hot?.snapshot?.(()=>S);try{localStorage.setItem('emTrainer',JSON.stringify(S))}catch(e){}}
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
@@ -405,7 +405,7 @@ function asideInner(c,t,noHead){
     const A=[['Clear cart'],['Clear check in'],['Move'],['Void check'],['Assign'],['Comp check'],['Split check'],['Reprint ticket'],['Sort cart'],'Details',['Name & notes'],['Fulfillment'],['Cover count'],['Discounts'],['Customer'],['Rewards'],['Auto-gratuity'],['Service charges'],['Menus'],'Other actions',['Calculator'],['Custom amount'],['Gift card'],['Clock in/out'],['Open drawer']];
     return head+`<div class="acts">${A.map(a=>typeof a==='string'?`<h4>${a}</h4>`:`<button data-ca="${a[0]}">${a[0]}</button>`).join('')}</div>`;
   }
-  const lines=!c.items.length?'<div class="empty">No items on check</div>':c.items.map((l,i)=>`<button class="ln ${i===sel?'sel':''} ${l.comp?'comp':''}" data-line="${i}"><span class="q">${l.q}</span><span>${esc(l.n)}${l.mod?`<em>${esc(l.mod)}</em>`:''}${l.seat?`<em>Seat ${l.seat}</em>`:''}${l.ful?`<em>${esc(l.ful)}</em>`:''}${l.user?`<em>${esc(l.user)}</em>`:''}${l.disc?`<em>${l.disc*100}% off</em>`:''}${l.lbd?'<em>+ LBD Tax</em>':''}${l.noTN?'<em>No TN Tax</em>':''}${l.note?`<em class="warn">${esc(l.note)}</em>`:''}${l.comp?'<em>Comped</em>':''}</span><span>${money(l.p*l.q)}</span></button>${i===sel?`<div class="lnact"><button data-la="minus">−1</button><button data-la="plus">+1</button><button data-la="comp">${l.comp?'Uncomp':'Comp'}</button><button data-la="del">Remove</button></div>`:''}`).join('');
+  const lines=!c.items.length?'<div class="empty">No items on check</div>':c.items.map((l,i)=>`<button class="ln ${i===sel?'sel':''} ${l.comp?'comp':''}" data-line="${i}"><span class="q">${l.q}</span><span>${esc(l.n)}${l.mod?`<em>${esc(l.mod)}</em>`:''}${l.seat?`<em>Seat ${l.seat}</em>`:''}${l.ful?`<em>${esc(l.ful)}</em>`:''}${l.user?`<em>${esc(l.user)}</em>`:''}${l.disc?`<em>${l.disc*100}% off</em>`:''}${l.lbd?'<em>+ LBD Tax</em>':''}${l.noTN?'<em>No TN Tax</em>':''}${l.note?`<em class="warn">${esc(l.note)}</em>`:''}${l.comp?'<em>Comped</em>':''}</span><span>${money(l.p*l.q)}</span></button>${i===sel?`<div class="lnact"><button data-la="minus">−1</button><button data-la="plus">+1</button><button data-la="comp">${l.comp?'Uncomp':'Comp'}</button><button data-la="note">Note</button><button data-la="del">Remove</button></div>`:''}`).join('');
   return head+`<div class="lines">${lines}</div><div class="tot"><span>Subtotal</span><span>${money(t.sub)}</span>${t.disc?`<span>Discount${c.disc?' '+c.disc*100+'%':''}</span><span>−${money(t.disc)}</span>`:''}${c.grat?`<span>Auto-gratuity 18%</span><span>${money(t.grat)}</span>`:''}<span>TN Tax (9.75%)</span><span>${money(t.tax)}</span>${t.lbd?`<span>LBD Tax (15%)</span><span>${money(t.lbd)}</span>`:''}<b>Total</b><b>${money(t.total)}</b></div>
   <div class="pay"><button class="ic" id="printBtn" aria-label="Print check">⎙</button><button class="save" id="saveBtn" ${c.items.length?'':'disabled'}>${c.table?'Save':'Save to table'}</button><button class="go" id="payBtn" ${c.items.length?'':'disabled'}>Pay</button></div>`;
 }
@@ -575,7 +575,7 @@ document.body.addEventListener('click',e=>{
   if(d.ctab){ctab=d.ctab;return render()}
   if(d.key!=null){if(d.key==='C')keyAmt='';else if(d.key==='⌫')keyAmt=keyAmt.slice(0,-1);else if(keyAmt.length<7)keyAmt+=d.key;return render()}
   if(d.line!=null){sel=sel===+d.line?-1:+d.line;return render()}
-  if(d.la){const c=cur(),l=c.items[sel];if(!l)return;if(d.la==='plus')l.q++;else if(d.la==='minus'&&l.q>1)l.q--;else if(d.la==='comp')l.comp=!l.comp;else{c.items.splice(sel,1);sel=-1}render();return checkDrill()}
+  if(d.la){const c=cur(),l=c.items[sel];if(!l)return;if(d.la==='note')return form('Item note',[['un','e.g. no cheese on top',l.user]],v=>{l.user=v.un.trim();render()});if(d.la==='plus')l.q++;else if(d.la==='minus'&&l.q>1)l.q--;else if(d.la==='comp')l.comp=!l.comp;else{c.items.splice(sel,1);sel=-1}render();return checkDrill()}
   if(d.table){
     const t=d.table,c=tableCheck(t);
     if(fl&&fl.pickFor){const cb=fl.pickFor;fl=null;cb(t);return render()}
