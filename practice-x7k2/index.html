@@ -176,6 +176,13 @@ aside h2{margin:0;font-size:22px;font-weight:600}
 .dots{display:flex;gap:16px}.dots i{width:13px;height:13px;border-radius:50%;background:#5d6468}.dots i.on{background:#e8ecee}.dots.bad{animation:shk .3s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .lgnote{font-size:12px;color:#8b9499;margin:0;max-width:30ch}
 .lgpad{display:grid;grid-template-columns:repeat(3,84px);gap:14px 22px;padding:10px 0 40px}.lgpad button{-webkit-tap-highlight-color:transparent;height:72px;border-radius:36px;background:#5b6266;color:#fff;font-size:28px;font-weight:600;display:grid;place-items:center}.lgpad button:active{background:#7a8287}.lgpad .z{grid-column:1/3;width:100%}
+.hhf #top{display:block}.hhf .hhh{display:flex;justify-content:space-between;align-items:center}.hhf .hhh h2{margin:0;font-size:24px;font-weight:600}
+.plus{width:48px;height:48px;border-radius:50%;background:#1b1d1f;color:#fff;font-size:28px;line-height:1;display:grid;place-items:center}
+.hhf .top{display:flex;gap:8px;margin-top:10px}.hhf .mpick{flex:1}
+.pfwrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;margin:0 -12px;height:calc(100svh - 350px);min-height:400px}
+.pfloor{position:relative;height:100%}
+.ptb{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:8px;background:var(--tile);color:#2d2f6b;font-weight:600;font-size:17px;display:grid;place-items:center}
+.ptb.busy{background:#5f6368;color:#fff}.ptb.pick{outline:3px solid var(--acc)}
 .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#1b1d1f;color:#fff;font-size:12px;font-weight:600;padding:0 5px;vertical-align:2px}
 .hhbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:8px;width:100%;background:#1b1d1f;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px;animation:pop .25s}
 @keyframes pop{from{transform:scale(.96);opacity:.6}}
@@ -348,6 +355,7 @@ const clockStr=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-di
 function topBar(){
   const tools='<button class="round" id="searchBtn" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg></button>';
   const back='<button class="round" id="back" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 10H4m5-5-5 5 5 5"/></svg></button>';
+  if(tab==='floor'&&HH.matches)return `<div class="hhh" style="width:100%"><h2>Floor plan</h2><button class="plus" id="newSale" aria-label="New sale">+</button></div><div class="top" style="width:100%"><button class="round" id="flAct" aria-label="Table actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7-2.6"/></svg></button><button class="mpick" id="mpick2"><span>Floor plan</span> <b>Dandridge</b></button></div>`;
   if(tab==='floor')return `<div class="crumb"><b>Dandridge</b></div>${fl?'':'<button class="tab" id="flAct" style="padding:10px 14px;background:var(--tile);border-radius:999px">Actions</button>'}`;
   if(tab==='orders')return `<div class="crumb"><b style="border:0;font-size:22px">Orders</b></div>`;
   if(tab==='tx')return `<div class="crumb"><b style="border:0;font-size:22px">Transactions</b></div>`;
@@ -397,7 +405,15 @@ function searchView(){
   const hits=q?ALL.filter(i=>i.n.toLowerCase().includes(q.toLowerCase())).slice(0,48):[];
   return `<div class="srch"><input id="sq" class="input" value="${esc(q)}" placeholder="Search items" autocomplete="off"></div><div class="grid" style="margin-top:12px">${hits.map(i=>i.two?`<button class="t" data-two="${esc(i.n)}">${esc(i.n)}<small>${esc(i.cat)} · 2 Prices</small></button>`:`<button class="t" data-item="${esc(i.n)}">${esc(i.n)}<small>${esc(i.cat)}${i.p!=null?' · '+money(i.p):''}</small></button>`).join('')}</div>${q&&!hits.length?'<p class="blank">No items match.</p>':''}`;
 }
+const PHF={D1:[.13,.40],D2:[.40,.40],D3:[.40,.57],D4:[.12,.57],D5:[.80,.55],D6:[.80,.42],D7:[.80,.29],D8:[.80,.16],D9:[1.22,.17],D10:[1.22,.30],D11:[1.22,.42],D12:[1.22,.55],D15:[1.42,.23],D14:[1.42,.36],D13:[1.42,.49],T1:[2.08,.17],T2:[2.08,.29],T3:[2.08,.41],T4:[2.08,.53],T5:[2.08,.65]};
+for(let i=1;i<=10;i++)PHF['B'+i]=[.12+(i-1)*.19,.86];
+const shortT=n=>n.replace(/^Bar /,'B').replace(/^Togo /,'T');
+function floorPhone(){
+  const W=2.3;
+  return `<div class="pfwrap"><div class="pfloor" style="width:${W*100}%">${TABLES.map(([n])=>{const k=shortT(n),pos=PHF[k];if(!pos)return'';const c=tableCheck(n);return `<button class="ptb ${c?'busy':''} ${fl&&fl.t===n?'pick':''}" style="left:${pos[0]/W*100}%;top:${pos[1]*100}%" data-table="${n}">${k}</button>`}).join('')}</div></div>`;
+}
 function floorView(){
+  if(HH.matches)return (fl?`<div class="fbar" style="margin-bottom:8px">${['Print','Move','Assign','Void','Comp','Merge','Unmerge'].map(a=>`<button class="pill" data-fl="${a}" ${fl.t?'':'disabled'}>${a}</button>`).join('')}<button class="pill done" data-fl="Done">Done</button></div><p class="sub" style="margin:0 0 6px">${fl.msg||'Tap an open table to pick it.'}</p>`:'')+floorPhone();
   const bar=fl?`<div class="fbar" style="margin-bottom:10px">${['Print','Move','Assign','Void','Comp','Merge','Unmerge'].map(a=>`<button class="pill" data-fl="${a}" ${fl.t?'':'disabled'}>${a}</button>`).join('')}<span style="flex:1"></span><button class="pill done" data-fl="Done">Done</button></div><p class="sub" style="margin:0 0 8px">${fl.msg||'Tap an open table to pick it.'}</p>`:'';
   return bar+`<div class="fwrap"><div class="floor">${TABLES.map(([n,x,y])=>{const c=tableCheck(n);return `<button class="tb ${c?'busy':''} ${/^Bar/.test(n)?'bar':''} ${fl&&fl.t===n?'pick':''}" style="left:${x}%;top:${y}%" data-table="${n}">${n.replace(' ','<br>')}${c?`<small>${Math.max(0,Math.round((Date.now()-c.created)/60000))}:${String(Math.floor((Date.now()-c.created)/1000)%60).padStart(2,'0')}</small>`:''}</button>`}).join('')}</div></div>`;
 }
@@ -477,7 +493,8 @@ $('login').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(pin.length===4)setTimeout(()=>{$('login').hidden=true;S.loggedOut=false;pin='';render()},180)});
 document.addEventListener('keydown',e=>{if($('login').hidden)return;if(/^\d$/.test(e.key)&&pin.length<4){pin+=e.key;drawPin();if(pin.length===4)setTimeout(()=>{$('login').hidden=true;S.loggedOut=false;pin='';render()},180)}else if(e.key==='Backspace'){pin=pin.slice(0,-1);drawPin()}});
 function render(){
-  const full=tab==='orders'||tab==='tx'||tab==='more';
+  const full=tab==='orders'||tab==='tx'||tab==='more'||(HH.matches&&tab==='floor');
+  $('screen').classList.toggle('hhf',HH.matches&&tab==='floor');
   $('screen').classList.toggle('full',full);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
   const hh=HH.matches&&tab==='menu';
@@ -738,6 +755,8 @@ document.body.addEventListener('click',e=>{
     case 'hm':top.kp=false;cat=null;group=null;return render();
     case 'searchBtn':top.search=true;cat=null;group=null;render();return $('sq')?.focus();
     case 'logoutBtn':S.loggedOut=true;sel=-1;save();return showLogin();
+    case 'newSale':S.cur=newCheck();tab='menu';ctab='menu';cat=null;group=null;top.search=false;return render();
+    case 'mpick2':return toast('Dandridge is the only floor plan');
     case 'flAct':fl={};return render();
     case 'payBtn':return pay();
     case 'saveBtn':return saveCheck();
