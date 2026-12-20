@@ -162,6 +162,13 @@ aside h2{margin:0;font-size:22px;font-weight:600}
  .hhpane{display:flex;flex-direction:column;min-height:100%}.hhpane .lines{max-height:none}
  .hhm .grid:not(.home) .t:not(.group){background:var(--tile)}
 }
+.csheet{position:fixed;inset:0;z-index:8}.cbk{position:absolute;inset:0;background:#0007;transition:opacity .2s}
+.cpanel{position:absolute;left:0;right:0;bottom:0;top:5vh;background:var(--pane);border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px #0003}
+.cpanel.up{animation:sup .25s ease-out}@keyframes sup{from{transform:translateY(100%)}}
+.cgrab{touch-action:none;cursor:grab;padding:8px 16px 0;user-select:none}.handle{width:44px;height:5px;border-radius:3px;background:#9aa0a6;margin:0 auto 12px}
+.chead{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);margin-bottom:12px}.chead b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:8px;border-bottom:2px solid #555;margin-bottom:-1px;max-width:85%}
+.chead button{font-size:26px;line-height:1;padding:0 8px 2px 0;min-height:32px}
+.cbody{overflow:auto;padding:0 16px 24px;flex:1;-webkit-overflow-scrolling:touch}
 .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#1b1d1f;color:#fff;font-size:12px;font-weight:600;padding:0 5px;vertical-align:2px}
 .hhbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:8px;width:100%;background:#1b1d1f;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px;animation:pop .25s}
 @keyframes pop{from{transform:scale(.96);opacity:.6}}
@@ -345,7 +352,7 @@ function hhTop(){
   const c=cur(),nItems=c.items.reduce((a,l)=>a+l.q,0);
   let h=`<div class="hhh"><div><h2>${c.table?esc(c.table):'New Sale'}</h2><div class="sub">${c.covers?c.covers+' Covers':'No Covers'}${c.togo?' · To Go':''}</div></div><button class="hsave" id="saveBtn" ${c.items.length?'':'disabled'}>Save</button></div><div class="ctabs">${['menu','check','actions','guest'].map(k=>`<button data-ctab="${k}" class="${ctab===k?'on':''}">${k[0].toUpperCase()+k.slice(1)}${k==='check'&&nItems?` <span class="cnt">${nItems}</span>`:''}</button>`).join('')}</div>`;
   if(ctab!=='menu')return h;
-  if(cat||top.search)return h+`<div class="top">${topBar()}</div>`;
+  if(top.search)return h+`<div class="top">${topBar()}</div>`;
   return h+`<div class="top"><button class="round" id="searchBtn" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg></button><button class="mpick" id="mpick"><span>Menus</span> <b>El Machete (Dandridge)</b></button></div>`;
 }
 function top(){}
@@ -440,6 +447,19 @@ function asideInner(c,t,noHead){
   <div class="pay"><button class="ic" id="printBtn" aria-label="Print check">⎙</button><button class="save" id="saveBtn" ${c.items.length?'':'disabled'}>${c.table?'Save':'Save to table'}</button><button class="go" id="payBtn" ${c.items.length?'':'disabled'}>Pay</button></div>`;
 }
 
+/* phone: category opens as a bottom sheet (like the real handheld). Drag the handle down to close. */
+function catSheet(){
+  return `<div class="csheet" id="csheet"><div class="cbk" id="cbk"></div><div class="cpanel" id="cpanel"><div class="cgrab" id="cgrab"><div class="handle"></div><div class="chead">${group?`<button id="sback" aria-label="Back">‹</button>`:''}<b>${esc(group||cat.name)}</b></div></div><div class="cbody" data-k="${esc(cat.id+'|'+(group||''))}">${catView()}</div></div></div>`;
+}
+function closeSheet(){const p=$('cpanel');if(!p){cat=null;group=null;return render()}p.style.transition='transform .2s ease-in';p.style.transform='translateY(100%)';$('cbk').style.opacity=0;setTimeout(()=>{cat=null;group=null;hl=null;render()},190)}
+function bindSheet(){
+  const p=$('cpanel'),g=$('cgrab');let y0=null,dy=0,t0=0;
+  $('cbk').onclick=closeSheet;
+  g.onpointerdown=e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;t0=Date.now();p.style.transition='none';g.setPointerCapture(e.pointerId)};
+  g.onpointermove=e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);p.style.transform=`translateY(${dy}px)`;$('cbk').style.opacity=Math.max(.2,1-dy/400)};
+  g.onpointerup=g.onpointercancel=()=>{if(y0==null)return;y0=null;const fast=dy>40&&dy/(Date.now()-t0)>.5;if(dy>110||fast)return closeSheet();p.style.transition='transform .2s';p.style.transform='';$('cbk').style.opacity=''};
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('csheet')&&$('dlg').hidden)closeSheet()});
 function render(){
   const full=tab==='orders'||tab==='tx'||tab==='more';
   $('screen').classList.toggle('full',full);
@@ -448,8 +468,11 @@ function render(){
   $('screen').classList.toggle('hhm',hh);
   if(!HH.matches&&ctab==='menu')ctab='check';
   $('top').innerHTML=hh?hhTop():topBar();
+  const osb=document.querySelector('.cbody'),oscr=osb?osb.scrollTop:0,ocat=osb?osb.dataset.k:'';
   const cc=cur(),ni=cc.items.reduce((a,l)=>a+l.q,0);
-  $('body').innerHTML=(hh&&ctab==='menu'&&ni?`<button class="hhbar" data-ctab="check"><span>${ni} item${ni>1?'s':''} on ${cc.table?esc(cc.table):'check'}</span><b>${money(totals(cc).total)} · View check ›</b></button>`:'')+(hh&&ctab!=='menu'?`<div class="hhpane">${asideView(true)}</div>`:tab==='floor'?floorView():tab==='orders'?ordersView():tab==='tx'?txView():tab==='more'?moreView():top.search?searchView():top.kp?keypadView():cat?catView():home());
+  $('body').innerHTML=(hh&&ctab==='menu'&&ni?`<button class="hhbar" data-ctab="check"><span>${ni} item${ni>1?'s':''} on ${cc.table?esc(cc.table):'check'}</span><b>${money(totals(cc).total)} · View check ›</b></button>`:'')+(hh&&ctab!=='menu'?`<div class="hhpane">${asideView(true)}</div>`:tab==='floor'?floorView():tab==='orders'?ordersView():tab==='tx'?txView():tab==='more'?moreView():top.search?searchView():top.kp?keypadView():hh&&cat?home()+catSheet():cat?catView():home());
+  if(hh&&cat&&!top.search&&!top.kp)bindSheet();
+  const nsb=document.querySelector('.cbody');if(nsb&&nsb.dataset.k===ocat)nsb.scrollTop=oscr;else if(nsb)$('cpanel').classList.add('up');
   if(!full)$('aside').innerHTML=asideView();
   renderDrill();save();
 }
@@ -465,7 +488,7 @@ function add(n,p,extra){
 function addItem(n,force){
   const it=ALL.find(i=>i.n===n);if(!it)return;
   if(!force&&it.cid==='bar'&&RECIPE[n])return recipeCard(it);
-  if(it.cid==='fajitas'||it.mods)return itemSheet(it);
+  if(it.cid==='fajitas'||it.mods||it.n==='Fajita Shrimp Quesadilla')return itemSheet(it);
   if(ASKM[n]||ASKT.has(n))return askGuest(it);
   if(it.mods)return dialog(`<h3>${esc(n)}</h3><p class="sub">Pick a choice.${it.mg?'':' Only the choices seen on receipts are here so far.'}</p><div class="r2">${it.mods.map((m,i)=>`<button data-m="${i}">${esc(mN(m))}${mP(m)?' +'+money(mP(m)):''}</button>`).join('')}</div>`,b=>b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{close();const m=it.mods[+x.dataset.m];add(n,(it.p||0)+mP(m),{mod:mN(m)})}));
   add(n,it.p??0,it.p==null||it.why?{note:it.why||'price not photographed'}:null);
@@ -508,6 +531,7 @@ const FAJ_GROUPS=it=>{
 const PREFIX=[['Add','pg'],['Extra','pg'],['Side','pt'],['Sub','pt'],['Light','py'],['No','pr'],['Allergy','pr']];
 function sheetGroups(it){
   if(it.cid==='fajitas')return FAJ_GROUPS(it);
+  if(it.n==='Fajita Shrimp Quesadilla')return FAJ_GROUPS(it).filter(g=>g.id==='cm'||g.id==='ap');
   if(it.mods)return [{id:'m',name:it.mg||'Choice',req:1,single:1,def:it.mg?0:null,opts:it.mods}];
   return [];
 }
@@ -693,7 +717,7 @@ document.body.addEventListener('click',e=>{
   switch(b.id){
     case 'back':if(top.search){top.search=false;q=''}else if(group)group=null;else cat=null;return render();
     case 'mpick':return toast('Only the El Machete (Dandridge) menu so far');
-    case 'catcrumb':group=null;return render();
+    case 'catcrumb':case 'sback':group=null;return render();
     case 'kp':top.kp=true;return render();
     case 'hm':top.kp=false;cat=null;group=null;return render();
     case 'searchBtn':top.search=true;cat=null;group=null;render();return $('sq')?.focus();
