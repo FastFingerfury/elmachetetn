@@ -162,6 +162,9 @@ aside h2{margin:0;font-size:22px;font-weight:600}
  .hhpane{display:flex;flex-direction:column;min-height:100%}.hhpane .lines{max-height:none}
  .hhm .grid:not(.home) .t:not(.group){background:var(--tile)}
 }
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#1b1d1f;color:#fff;font-size:12px;font-weight:600;padding:0 5px;vertical-align:2px}
+.hhbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:8px;width:100%;background:#1b1d1f;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px;animation:pop .25s}
+@keyframes pop{from{transform:scale(.96);opacity:.6}}
 .dlg.sheet{padding:0;place-items:stretch}
 .dlg.sheet .box{width:100%;max-height:none;height:100%;border-radius:0;padding:0;gap:0;overflow:hidden}
 .ish{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:12px 14px 4px;text-align:center}.ish b{font-size:18px}
@@ -312,8 +315,8 @@ function topBar(){
   return `${back}<div class="crumb">${group?`<button id="catcrumb">${esc(cat.name)}</button><span>›</span><b>${esc(group)}</b>`:`<b>${esc(cat.name)}</b>`}</div>${tools}`;
 }
 function hhTop(){
-  const c=cur();
-  let h=`<div class="hhh"><div><h2>${c.table?esc(c.table):'New Sale'}</h2><div class="sub">${c.covers?c.covers+' Covers':'No Covers'}${c.togo?' · To Go':''}</div></div><button class="hsave" id="saveBtn" ${c.items.length?'':'disabled'}>Save</button></div><div class="ctabs">${['menu','check','actions','guest'].map(k=>`<button data-ctab="${k}" class="${ctab===k?'on':''}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>`;
+  const c=cur(),nItems=c.items.reduce((a,l)=>a+l.q,0);
+  let h=`<div class="hhh"><div><h2>${c.table?esc(c.table):'New Sale'}</h2><div class="sub">${c.covers?c.covers+' Covers':'No Covers'}${c.togo?' · To Go':''}</div></div><button class="hsave" id="saveBtn" ${c.items.length?'':'disabled'}>Save</button></div><div class="ctabs">${['menu','check','actions','guest'].map(k=>`<button data-ctab="${k}" class="${ctab===k?'on':''}">${k[0].toUpperCase()+k.slice(1)}${k==='check'&&nItems?` <span class="cnt">${nItems}</span>`:''}</button>`).join('')}</div>`;
   if(ctab!=='menu')return h;
   if(cat||top.search)return h+`<div class="top">${topBar()}</div>`;
   return h+`<div class="top"><button class="round" id="searchBtn" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg></button><button class="mpick" id="mpick"><span>Menus</span> <b>El Machete (Dandridge)</b></button></div>`;
@@ -418,7 +421,8 @@ function render(){
   $('screen').classList.toggle('hhm',hh);
   if(!HH.matches&&ctab==='menu')ctab='check';
   $('top').innerHTML=hh?hhTop():topBar();
-  $('body').innerHTML=hh&&ctab!=='menu'?`<div class="hhpane">${asideView(true)}</div>`:tab==='floor'?floorView():tab==='orders'?ordersView():tab==='tx'?txView():tab==='more'?moreView():top.search?searchView():top.kp?keypadView():cat?catView():home();
+  const cc=cur(),ni=cc.items.reduce((a,l)=>a+l.q,0);
+  $('body').innerHTML=(hh&&ctab==='menu'&&ni?`<button class="hhbar" data-ctab="check"><span>${ni} item${ni>1?'s':''} on ${cc.table?esc(cc.table):'check'}</span><b>${money(totals(cc).total)} · View check ›</b></button>`:'')+(hh&&ctab!=='menu'?`<div class="hhpane">${asideView(true)}</div>`:tab==='floor'?floorView():tab==='orders'?ordersView():tab==='tx'?txView():tab==='more'?moreView():top.search?searchView():top.kp?keypadView():cat?catView():home());
   if(!full)$('aside').innerHTML=asideView();
   renderDrill();save();
 }
@@ -568,7 +572,7 @@ document.body.addEventListener('click',e=>{
   if(d.cat){cat=byId[d.cat];group=null;top.search=false;top.kp=false;sel=-1;return render()}
   if(d.group){group=d.group;return render()}
   if(d.go){const i=ALL.find(x=>x.n===d.go);if(!i)return;tab='menu';fl=null;cat=byId[i.cid];group=i.grp||null;top.search=false;top.kp=false;if(HH.matches)ctab='menu';hl=i.n;render();const t=document.querySelector('.t.hl');t?.scrollIntoView({block:'center',behavior:'smooth'});return}
-  if(d.item!=null){if(hl===d.item)hl=null;return addItem(d.item)}
+  if(d.item!=null){if(hl===d.item)hl=null;b.classList.add('tap');return addItem(d.item)}
   if(d.two)return dialog(`<h3>${esc(d.two)}</h3><p class="sub">This item has 2 prices on the register. The amounts weren't in the photo.</p><div class="r2"><button data-pp="1">Price 1</button><button data-pp="2">Price 2</button></div>`,bx=>bx.querySelectorAll('[data-pp]').forEach(x=>x.onclick=()=>{close();add(d.two+' (price '+x.dataset.pp+')',0,{note:'price not photographed'})}));
   if(d.act)return act(d.act);
   if(d.ca)return checkAction(d.ca);
