@@ -171,6 +171,14 @@ aside h2{margin:0;font-size:22px;font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:3px}.tags .off{margin:0}
 .ask{font-size:10px;font-weight:600;line-height:1;padding:3px 6px;border-radius:999px}.ask.at{background:#f6e7b8;color:#6b4e00}.ask.am{background:#f8d3d3;color:#8a1c1c}
 .lbl2{font-size:13px;font-weight:600;color:var(--mute);margin-top:4px}.r2 button:disabled{opacity:.4}
+.opts button:disabled,.isf .done:disabled{opacity:.5}
+.sel1{font-size:11px;background:#e3e7ff;color:#3d4fd8;border-radius:999px;padding:2px 8px;margin-left:6px;font-weight:600}.sel1.soft{background:var(--tile);color:var(--mute)}
+.chips .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3d4fd8;vertical-align:1px}
+.ghint{font-size:12px;color:#8a4a00;margin:-4px 0 8px}
+.opts.pre{margin-bottom:8px}.opts.pre button{min-height:48px;font-weight:600}
+.pg{background:#d9f2dc!important;color:#2b7a34}.pt{background:#f4e6d2!important;color:#9a6a2a}.py{background:#f7efcf!important;color:#8a7420}.pr{background:#f8dde3!important;color:#b23a4e}
+.opts.pre button.on{outline:3px solid #1b1d1f}
+.pfx{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pfx button{background:#1b1d1f;color:#fff;border-radius:999px;padding:6px 10px;font-size:13px}
 .tag.real{background:#2fa52a;color:#fff;margin-left:6px}
 .tag{background:#f2c84b;color:#111;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
 .rc h4{margin:12px 0 2px;font-size:13px;color:var(--mute);font-weight:600}.rc ul{margin:0;padding-left:20px;line-height:1.6}
@@ -457,8 +465,8 @@ function add(n,p,extra){
 function addItem(n,force){
   const it=ALL.find(i=>i.n===n);if(!it)return;
   if(!force&&it.cid==='bar'&&RECIPE[n])return recipeCard(it);
-  if(!it.mods&&(ASKM[n]||ASKT.has(n)))return askGuest(it);
-  if(HH.matches&&it.mods)return itemSheet(it);
+  if(it.cid==='fajitas'||it.mods)return itemSheet(it);
+  if(ASKM[n]||ASKT.has(n))return askGuest(it);
   if(it.mods)return dialog(`<h3>${esc(n)}</h3><p class="sub">Pick a choice.${it.mg?'':' Only the choices seen on receipts are here so far.'}</p><div class="r2">${it.mods.map((m,i)=>`<button data-m="${i}">${esc(mN(m))}${mP(m)?' +'+money(mP(m)):''}</button>`).join('')}</div>`,b=>b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{close();const m=it.mods[+x.dataset.m];add(n,(it.p||0)+mP(m),{mod:mN(m)})}));
   add(n,it.p??0,it.p==null||it.why?{note:it.why||'price not photographed'}:null);
 }
@@ -488,34 +496,62 @@ function askGuest(it){
     else if(b.id==='aok'){$('box').onclick=null;close();return add(it.n,it.p??0,{mod:[st.m,st.t&&st.t+' tortillas'].filter(Boolean).join(' · '),note:it.p==null||it.why?(it.why||'price not photographed'):''})}
     draw()};
 }
+const FAJ_GROUPS=it=>{
+  const g=[];
+  if(it.n==='Fajitas Combo for 2')g.push({id:'var',name:'Variations',req:1,single:1,opts:[['Chicken',27],['Steak',27]],abs:1});
+  g.push({id:'tor',name:'Tortilla Choice',single:1,def:1,hint:'Corn is pre-selected on the real register. Always ask: corn or flour?',opts:['No Tortilla','Corn Tortilla','Flour Tortilla',['Extra Flour Tortilla',1.99],['Extra Corn Tortilla',1.99]]});
+  g.push({id:'fm',name:'Fajita Mods',opts:[['Cheese Sauce',3.99],'Lettuce','No Salad',['Pineapple',.99],'Tomate','Guacamole','Onion','Pico De Gallo',['Sour Cream',1.99],'Veggies','Beans','Rice','Bell Pepper',['Jalapenos',.99],['Add 12 Shrimp',8.99],['Add 6 Shrimp',4.99],['Extra Meat',2.99]]});
+  g.push({id:'cm',name:'Chimi Mods',prefix:1,opts:[['Add 12 Shrimp',8.99],['Add 6 Shrimp',4.99],'Cheese Sauce',['Extra Cheese Sauce',1.99],'No Salad',['Beans',1.99],'Bell Pepper',['Guacamole',3.99],['Jalapenos',.99],'Lettuce',['Onion',.99],['Pico De Gallo',.99],'Rice','Veggies',['Extra Meat',2.99],['Sour Cream',1.99],'Burrito Sauce',['Add Rice',1.99],['Add Ons',1.99],'Regular Salad','Nopal Salad']});
+  g.push({id:'ap',name:'Add Protein',single:1,max:'Select up to 1',opts:[['Add Chicken',2.99],['Add Steak',2.99]]});
+  return g;
+};
+const PREFIX=[['Add','pg'],['Extra','pg'],['Side','pt'],['Sub','pt'],['Light','py'],['No','pr'],['Allergy','pr']];
+function sheetGroups(it){
+  if(it.cid==='fajitas')return FAJ_GROUPS(it);
+  if(it.mods)return [{id:'m',name:it.mg||'Choice',req:1,single:1,def:it.mg?0:null,opts:it.mods}];
+  return [];
+}
 function itemSheet(it){
-  const c=cur();const st={m:0,seat:0,ful:c.togo?'To Go':'For Here',tn:true,lbd:false,disc:0,q:1,user:''};
-  const mg=it.mg||'Choice';
+  const c=cur();const G=sheetGroups(it);
+  const st={sel:{},pre:null,pfx:[],seat:0,ful:c.togo?'To Go':'For Here',tn:true,lbd:false,disc:0,q:1,user:''};
+  G.forEach(g=>st.sel[g.id]=new Set(g.def!=null?[g.def]:[]));
   const chk=(k,on,l,r)=>`<label class="ck"><span>${l}</span><span>${r}</span><input type="checkbox" data-k="${k}" ${on?'checked':''}></label>`;
+  const calc=()=>{let base=it.p||0,extra=0;const parts=[];
+    G.forEach(g=>[...st.sel[g.id]].forEach(i=>{const o=g.opts[i];if(g.abs)base=mP(o);else extra+=mP(o);parts.push(mN(o))}));
+    st.pfx.forEach(x=>{extra+=x.p;parts.push(x.t)});return{price:cents(base+extra),parts}};
+  const missing=()=>G.filter(g=>g.req&&!st.sel[g.id].size);
   const draw=()=>{
-    const price=(it.p||0)+mP(it.mods[st.m]);
+    const {price}=calc();
     $('box').innerHTML=`<div class="ish"><button class="round" id="ix" aria-label="Close">✕</button><div><b>${esc(it.n)}</b><div class="sub">${money(price)}</div></div></div>
-    <div class="chips"><a href="#is-m">${esc(mg)}</a><a href="#is-s">Seat</a><a href="#is-n">Note</a><a href="#is-o">Options</a></div>
+    <div class="chips">${G.map(g=>`<a href="#is-${g.id}">${esc(g.name)}${g.req&&!st.sel[g.id].size?' <i class="dot"></i>':''}</a>`).join('')}<a href="#is-s">Seat</a><a href="#is-n">Note</a><a href="#is-o">Options</a></div>
     <div class="isb">
-    <h4 id="is-m">${esc(mg)}</h4><div class="opts">${it.mods.map((m,i)=>`<button data-m="${i}" class="${st.m===i?'on':''}">${esc(mN(m))}${mP(m)?`<small>${money(mP(m))}</small>`:''}</button>`).join('')}</div>
+    ${G.map(g=>`<h4 id="is-${g.id}">${esc(g.name)}${g.req?' <span class="sel1">Select 1</span>':g.max?` <span class="sel1 soft">${g.max}</span>`:''}</h4>${g.hint?`<p class="ghint">${esc(g.hint)}</p>`:''}
+      ${g.prefix?`<div class="opts pre">${PREFIX.map(([p,cl])=>`<button data-pre="${p}" class="${cl} ${st.pre===p?'on':''}">${p}</button>`).join('')}</div>${st.pfx.length?`<div class="pfx">${st.pfx.map((x,i)=>`<button data-rmp="${i}">${esc(x.t)}${x.p?' '+money(x.p):''} ✕</button>`).join('')}</div>`:''}${st.pre?`<p class="ghint">Now tap what gets "${st.pre}".</p>`:''}`:''}
+      <div class="opts">${g.opts.map((o,i)=>`<button data-g="${g.id}" data-i="${i}" class="${st.sel[g.id].has(i)?'on':''}">${esc(mN(o))}${mP(o)?`<small>${money(mP(o))}</small>`:''}</button>`).join('')}</div>`).join('')}
     <h4 id="is-s">Seat</h4><div class="opts"><button data-seat="1" class="${st.seat?'on':''}">${st.seat?'Seat '+st.seat:'Add seat'}</button>${st.seat?'<button data-seat="0">No seat</button>':''}</div>
     <h4 id="is-n">Note</h4><textarea id="inote" placeholder="Add an item note...">${esc(st.user)}</textarea>
     <h4 id="is-o">Fulfillment methods</h4><div class="opts">${['For Here','To Go','Delivery','Pick Up'].map(f=>`<button data-ful="${f}" class="${st.ful===f?'on':''}">${f}</button>`).join('')}</div>
     <h4>Taxes</h4>${chk('lbd',st.lbd,'LBD Tax','15%')}${chk('tn',st.tn,'TN Tax','9.75%')}
     <h4>Discounts</h4>${[.1,.15,.25,.5].map(d=>chk('d'+d,st.disc===d,d*100+'%',d*100+'%')).join('')}
     ${it.desc?`<h4>Item Description</h4><p class="sub">${esc(it.desc)}</p>`:''}
-    </div><div class="isf"><div class="qty"><button id="qm" aria-label="Less">−</button><span>${st.q}</span><button id="qp" aria-label="More">+</button></div><button class="done" id="idone">Done</button></div>`;
+    </div><div class="isf"><div class="qty"><button id="qm" aria-label="Less">−</button><span>${st.q}</span><button id="qp" aria-label="More">+</button></div><button class="done" id="idone" ${missing().length?'disabled':''}>${missing().length?'Pick '+esc(missing()[0].name):'Done'}</button></div>`;
   };
   const save=()=>{const t=$('box').querySelector('#inote');if(t)st.user=t.value};
   draw();$('dlg').classList.add('sheet');$('dlg').hidden=false;
   $('box').onclick=e=>{
     const b=e.target.closest('button,input,a');if(!b)return;save();const d=b.dataset;
     if(b.tagName==='A'){e.preventDefault();$('box').querySelector(b.getAttribute('href'))?.scrollIntoView({block:'start',behavior:'smooth'});return}
-    if(d.m!=null)st.m=+d.m;else if(d.seat!=null)st.seat=d.seat==='0'?0:(st.seat%(c.covers||4))+1;else if(d.ful)st.ful=d.ful;
+    if(d.pre){st.pre=st.pre===d.pre?null:d.pre}
+    else if(d.rmp!=null)st.pfx.splice(+d.rmp,1);
+    else if(d.g){const g=G.find(x=>x.id===d.g),i=+d.i,s=st.sel[g.id];
+      if(g.prefix&&st.pre){const o=g.opts[i];st.pfx.push({t:st.pre+' '+mN(o),p:/^(No|Light|Allergy)$/.test(st.pre)?0:mP(o)});st.pre=null}
+      else if(g.single){if(s.has(i)&&!g.req)s.clear();else{s.clear();s.add(i)}}
+      else s.has(i)?s.delete(i):s.add(i)}
+    else if(d.seat!=null)st.seat=d.seat==='0'?0:(st.seat%(c.covers||4))+1;else if(d.ful)st.ful=d.ful;
     else if(d.k){if(d.k==='tn')st.tn=b.checked;else if(d.k==='lbd')st.lbd=b.checked;else{const v=+d.k.slice(1);st.disc=st.disc===v?0:v}}
     else if(b.id==='qm'){if(st.q>1)st.q--}else if(b.id==='qp')st.q++;
     else if(b.id==='ix'){$('box').onclick=null;return close()}
-    else if(b.id==='idone'){$('box').onclick=null;close();const m=it.mods[st.m];const dflt=c.togo?'To Go':'For Here';return add(it.n,(it.p||0)+mP(m),{mod:mN(m),q:st.q,seat:st.seat,ful:st.ful===dflt?'':st.ful,user:st.user,disc:st.disc,lbd:st.lbd,noTN:!st.tn,note:it.why||''})}
+    else if(b.id==='idone'){if(missing().length)return;$('box').onclick=null;close();const {price,parts}=calc();const dflt=c.togo?'To Go':'For Here';return add(it.n,price,{mod:parts.join(' · '),q:st.q,seat:st.seat,ful:st.ful===dflt?'':st.ful,user:st.user,disc:st.disc,lbd:st.lbd,noTN:!st.tn,note:it.cid==='fajitas'?'':(it.why||'')})}
     else return;
     const y=$('box').querySelector('.isb').scrollTop;draw();$('box').querySelector('.isb').scrollTop=y;
   };
