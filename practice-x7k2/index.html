@@ -198,6 +198,8 @@ textarea.input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border
 .pl{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--tile);border-radius:10px;padding:10px 12px}.pl b{display:block}.pl em{display:block;font-style:normal;font-size:13px;color:#8a4a00}.pl small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .pl.miss{background:#fde2c4}.pl.done{opacity:.55}.plb{display:flex;gap:6px;flex:none}.plb button{background:var(--pane);border-radius:999px;padding:8px 12px;font-size:13px;min-height:36px}.plb button:disabled{opacity:.6}
 .notes{display:flex;flex-direction:column;gap:8px;max-width:760px}.nt{display:grid;grid-template-columns:110px 1fr;gap:12px;text-align:left;background:var(--tile);border-radius:10px;padding:12px}.nt small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.lnw{position:relative;overflow:hidden}.lnw .ln{position:relative;z-index:1;width:100%;background:var(--pane);touch-action:pan-y}.lnw .ln.sel,.lnw .ln:hover{background:var(--tile)}
+.lndel{position:absolute;inset:0 0 0 auto;width:96px;background:#d32f2f;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;transition:width .15s}.lnw.far .lndel{width:100%;justify-content:flex-end;padding-right:24px}
 .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#1b1d1f;color:#fff;font-size:12px;font-weight:600;padding:0 5px;vertical-align:2px}
 .hhbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:8px;width:100%;background:#1b1d1f;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px;animation:pop .25s}
 @keyframes pop{from{transform:scale(.96);opacity:.6}}
@@ -490,7 +492,7 @@ function asideInner(c,t,noHead){
     const A=[['Clear cart'],['Clear check in'],['Move'],['Void check'],['Assign'],['Comp check'],['Split check'],['Reprint ticket'],['Sort cart'],'Details',['Name & notes'],['Fulfillment'],['Cover count'],['Discounts'],['Customer'],['Rewards'],['Auto-gratuity'],['Service charges'],['Menus'],'Other actions',['Calculator'],['Custom amount'],['Gift card'],['Clock in/out'],['Open drawer']];
     return head+`<div class="acts">${A.map(a=>typeof a==='string'?`<h4>${a}</h4>`:`<button data-ca="${a[0]}">${a[0]}</button>`).join('')}</div>`;
   }
-  const lines=!c.items.length?'<div class="empty">No items on check</div>':c.items.map((l,i)=>`<button class="ln ${i===sel?'sel':''} ${l.comp?'comp':''}" data-line="${i}"><span class="q">${l.q}</span><span>${esc(l.n)}${l.mod?`<em>${esc(l.mod)}</em>`:''}${l.seat?`<em>Seat ${l.seat}</em>`:''}${l.ful?`<em>${esc(l.ful)}</em>`:''}${l.user?`<em>${esc(l.user)}</em>`:''}${l.disc?`<em>${l.disc*100}% off</em>`:''}${l.lbd?'<em>+ LBD Tax</em>':''}${l.noTN?'<em>No TN Tax</em>':''}${l.note?`<em class="warn">${esc(l.note)}</em>`:''}${l.comp?'<em>Comped</em>':''}</span><span>${money(l.p*l.q)}</span></button>${i===sel?`<div class="lnact"><button data-la="minus">−1</button><button data-la="plus">+1</button><button data-la="comp">${l.comp?'Uncomp':'Comp'}</button><button data-la="note">Note</button><button data-la="del">Remove</button></div>`:''}`).join('');
+  const lines=!c.items.length?'<div class="empty">No items on check</div>':c.items.map((l,i)=>`<div class="lnw"><button class="lndel" data-ldel="${i}">Delete</button><button class="ln ${i===sel?'sel':''} ${l.comp?'comp':''}" data-line="${i}"><span class="q">${l.q}</span><span>${esc(l.n)}${l.mod?`<em>${esc(l.mod)}</em>`:''}${l.seat?`<em>Seat ${l.seat}</em>`:''}${l.ful?`<em>${esc(l.ful)}</em>`:''}${l.user?`<em>${esc(l.user)}</em>`:''}${l.disc?`<em>${l.disc*100}% off</em>`:''}${l.lbd?'<em>+ LBD Tax</em>':''}${l.noTN?'<em>No TN Tax</em>':''}${l.note?`<em class="warn">${esc(l.note)}</em>`:''}${l.comp?'<em>Comped</em>':''}</span><span>${money(l.p*l.q)}</span></button></div>${i===sel?`<div class="lnact"><button data-la="minus">−1</button><button data-la="plus">+1</button><button data-la="comp">${l.comp?'Uncomp':'Comp'}</button><button data-la="note">Note</button><button data-la="del">Remove</button></div>`:''}`).join('');
   return head+`<div class="lines">${lines}</div><div class="tot"><span>Subtotal</span><span>${money(t.sub)}</span>${t.disc?`<span>Discount${c.disc?' '+c.disc*100+'%':''}</span><span>−${money(t.disc)}</span>`:''}${c.grat?`<span>Auto-gratuity 18%</span><span>${money(t.grat)}</span>`:''}<span>TN Tax (9.75%)</span><span>${money(t.tax)}</span>${t.lbd?`<span>LBD Tax (15%)</span><span>${money(t.lbd)}</span>`:''}<b>Total</b><b>${money(t.total)}</b></div>
   <div class="pay"><button class="ic" id="printBtn" aria-label="Print check">⎙</button><button class="save" id="saveBtn" ${c.items.length?'':'disabled'}>${c.table?'Save':'Save to table'}</button><button class="go" id="payBtn" ${c.items.length?'':'disabled'}>Pay</button></div>`;
 }
@@ -635,6 +637,18 @@ function notesView(){
   if(!N.length)return `<div class="blank"><b>No order notes yet</b>Tap the mic next to search and read an order back. Each one is saved here like your notepad.</div>`;
   return `<div class="notes">${(S.marks||[]).length?`<button class="pill" id="clrMarks">Clear yellow marks (${S.marks.length})</button>`:''}${N.map(n=>`<button class="nt" data-note="${n.id}"><span><b>${n.table?esc(n.table):'No table'}</b><small>${new Date(n.time).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}</small></span><span>${esc(n.lines.filter(l=>l.n).map(l=>(l.q>1?l.q+'× ':'')+l.n+(l.mods.length?' ('+l.mods.join(', ')+')':'')).join(' · ')||'—')}<small>“${esc(n.text)}”</small></span></button>`).join('')}<button class="pill" id="clrNotes" style="margin-top:12px">Delete all notes</button></div>`;
 }
+/* swipe a check line left to delete (like the real register) */
+let sw=null,swJust=0;
+document.addEventListener('pointerdown',e=>{const ln=e.target.closest('.ln');if(!ln||!ln.parentElement.classList.contains('lnw'))return;document.querySelectorAll('.ln.open').forEach(x=>{if(x!==ln){x.classList.remove('open');x.style.transform=''}});sw={ln,x0:e.clientX,y0:e.clientY,base:ln.classList.contains('open')?-96:0,dx:0,on:false}});
+document.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x0,dy=e.clientY-sw.y0;if(!sw.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy))sw.on=true;else if(Math.abs(dy)>10){sw=null;return}else return}
+  sw.dx=Math.min(0,sw.base+dx);sw.ln.style.transition='none';sw.ln.style.transform=`translateX(${sw.dx}px)`;sw.ln.parentElement.classList.toggle('far',sw.dx<-sw.ln.offsetWidth*.55)});
+const swEnd=()=>{if(!sw)return;const {ln,dx,on}=sw;sw=null;if(!on)return;swJust=Date.now();ln.style.transition='transform .18s';
+  const i=+ln.dataset.line;
+  if(dx<-ln.offsetWidth*.55){ln.style.transform='translateX(-100%)';setTimeout(()=>delLine(i),170);return}
+  if(dx<-50){ln.style.transform='translateX(-96px)';ln.classList.add('open')}else{ln.style.transform='';ln.classList.remove('open')}};
+document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
+document.addEventListener('click',e=>{if(Date.now()-swJust<350&&e.target.closest('.ln')){e.stopPropagation();e.preventDefault()}},true);
+function delLine(i){const c=cur(),l=c.items[i];if(!l)return;c.items.splice(i,1);sel=-1;toast('Deleted '+l.n);render();checkDrill()}
 function render(){
   const full=tab==='orders'||tab==='tx'||tab==='more'||tab==='notes'||(HH.matches&&tab==='floor');
   $('screen').classList.toggle('hhf',HH.matches&&tab==='floor');
@@ -862,6 +876,7 @@ document.body.addEventListener('click',e=>{
   if(d.ca)return checkAction(d.ca);
   if(d.ctab){ctab=d.ctab;return render()}
   if(d.key!=null){if(d.key==='C')keyAmt='';else if(d.key==='⌫')keyAmt=keyAmt.slice(0,-1);else if(keyAmt.length<7)keyAmt+=d.key;return render()}
+  if(d.ldel!=null)return delLine(+d.ldel);
   if(d.line!=null){sel=sel===+d.line?-1:+d.line;return render()}
   if(d.la){const c=cur(),l=c.items[sel];if(!l)return;if(d.la==='note')return form('Item note',[['un','e.g. no cheese on top',l.user]],v=>{l.user=v.un.trim();render()});if(d.la==='plus')l.q++;else if(d.la==='minus'&&l.q>1)l.q--;else if(d.la==='comp')l.comp=!l.comp;else{c.items.splice(sel,1);sel=-1}render();return checkDrill()}
   if(d.table){
