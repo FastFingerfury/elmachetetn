@@ -599,7 +599,8 @@ function padFromText(text){
   const note={id:'n'+Date.now(),time:Date.now(),table:c.table||'',text,lines,rung:[]};
   S.notes=[note,...(S.notes||[])].slice(0,60);
   S.marks=[...new Set([...(S.marks||[]),...lines.filter(l=>l.n).map(l=>l.n)])];
-  save();render();showPad(note.id);
+  close();save();render();const ok=lines.filter(l=>l.n).length,miss=lines.length-ok;
+  toast(ok?`Marked ${ok} item${ok>1?'s':''} in yellow${miss?` · ${miss} not matched`:''} · saved in My order notes`:'No items matched. Saved in My order notes');
 }
 function padLine(l,i,note){
   if(!l.n)return `<div class="pl miss"><div><b>${l.q>1?l.q+' × ':''}“${esc(l.raw)}”</b><small>Didn't match a button. Try search.</small></div></div>`;
