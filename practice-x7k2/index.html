@@ -843,7 +843,7 @@ function finish(c,t,tender,change){
 
 /* ---------- drills ---------- */
 function newDrill(){
-  const pool=ALL.filter(i=>!/^(Refill|Water)$/.test(i.n)&&!i.two&&!i.mods&&!['bar','bev'].includes(i.cid)&&!/drink/i.test(i.grp||''));
+  const pool=ALL.filter(i=>!/^(Refill|Water|After 3pm Or Sunday Lunch)$/.test(i.n)&&!i.two&&!i.mods&&!['bar','bev','desserts','paletas','extras'].includes(i.cid)&&!/drink/i.test(i.grp||''));
   const pick=[];const n=2+Math.floor(Math.random()*3);
   while(pick.length<n){const i=pool[Math.floor(Math.random()*pool.length)];if(!pick.find(p=>p.n===i.n))pick.push({n:i.n,q:Math.random()<.25?2:1})}
   S.drill={want:pick,start:Date.now(),done:false,best:S.drill?.best??null};
