@@ -187,6 +187,17 @@ aside h2{margin:0;font-size:22px;font-weight:600}
 .ptb.busy{background:#5f6368;color:#fff}.ptb.pick{outline:3px solid var(--acc)}
 .ni{display:none}
 @media(max-width:600px){nav button,nav .who{flex-direction:column;display:flex;align-items:center;gap:3px;min-width:62px;font-size:12px}.ni{display:block;width:26px;height:26px}nav .who i{font-size:12px;font-weight:600;padding:3px 7px;border-width:2px;border-radius:6px;line-height:1.1}nav button.on{background:var(--tile)}}
+.t.mk{outline:3px solid #f2c84b;outline-offset:-3px;background:#fff6d6!important}
+.mkb{position:absolute;top:6px;right:6px;min-width:22px;height:22px;border-radius:11px;background:#f2c84b;color:#111;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.t{position:relative}
+.vwave{display:flex;align-items:center;gap:4px;height:34px;color:var(--mute);font-size:13px}.vwave i{width:5px;height:8px;border-radius:3px;background:#c62828;opacity:.35}.vwave.on i{opacity:1;animation:vw .9s ease-in-out infinite}.vwave i:nth-child(2){animation-delay:.1s}.vwave i:nth-child(3){animation-delay:.2s}.vwave i:nth-child(4){animation-delay:.3s}.vwave i:nth-child(5){animation-delay:.4s}.vwave span{margin-left:8px}
+@keyframes vw{50%{height:26px}}
+textarea.input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;resize:vertical}
+.mic{color:#c62828}
+.pls{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
+.pl{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--tile);border-radius:10px;padding:10px 12px}.pl b{display:block}.pl em{display:block;font-style:normal;font-size:13px;color:#8a4a00}.pl small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.pl.miss{background:#fde2c4}.pl.done{opacity:.55}.plb{display:flex;gap:6px;flex:none}.plb button{background:var(--pane);border-radius:999px;padding:8px 12px;font-size:13px;min-height:36px}.plb button:disabled{opacity:.6}
+.notes{display:flex;flex-direction:column;gap:8px;max-width:760px}.nt{display:grid;grid-template-columns:110px 1fr;gap:12px;text-align:left;background:var(--tile);border-radius:10px;padding:12px}.nt small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
 .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#1b1d1f;color:#fff;font-size:12px;font-weight:600;padding:0 5px;vertical-align:2px}
 .hhbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:8px;width:100%;background:#1b1d1f;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px;animation:pop .25s}
 @keyframes pop{from{transform:scale(.96);opacity:.6}}
@@ -316,7 +327,7 @@ const byId=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const ALL=[];
 for(const c of CATS)for(const x of (c.items||[]).map(norm)){
   if(x.g)(x.items||[]).map(norm).forEach(i=>ALL.push({...i,cat:c.name+' › '+x.g,cid:c.id,grp:x.g}));
-  else if(x.two)ALL.push({n:x.two,p:null,two:1,cat:c.name});
+  else if(x.two)ALL.push({n:x.two,p:null,two:1,cat:c.name,cid:c.id});
   else ALL.push({...x,cat:c.name,cid:c.id});
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -334,7 +345,7 @@ const AICO={
  clock:AI('<circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 1.5"/>'),
  togo:AI('<path d="M4 2.5v4.5a2 2 0 0 0 4 0V2.5M6 2.5v15M14.5 17.5V2.5c-2 1-3 3.5-3 6.5h3"/>')};
 const ico='<svg class="ic" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1 1 4.5 8 8l7-3.5zM1 7.5 8 11l7-3.5v2L8 13 1 9.5zm0 3L8 14l7-3.5V12l-7 3.5L1 12z"/></svg>';
-const fresh=()=>({checks:{},cur:null,seq:1,txs:[],drill:null,clock:false});
+const fresh=()=>({checks:{},cur:null,seq:1,txs:[],drill:null,clock:false,marks:[],notes:[]});
 
 let S=fresh();
 const HH=matchMedia('(max-width:600px)');const mN=m=>Array.isArray(m)?m[0]:m,mP=m=>Array.isArray(m)?m[1]:0;
@@ -365,13 +376,14 @@ const clockStr=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-di
 
 /* ---------- main pane ---------- */
 function topBar(){
-  const tools='<button class="round" id="searchBtn" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg></button>';
+  const tools='<button class="round mic" id="micBtn" aria-label="Say the order"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4 9.5a6 6 0 0 0 12 0M10 15.5v2.5"/></svg></button><button class="round" id="searchBtn" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg></button>';
   const back='<button class="round" id="back" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 10H4m5-5-5 5 5 5"/></svg></button>';
   if(tab==='floor'&&HH.matches)return `<div class="hhh" style="width:100%"><h2>Floor plan</h2><button class="plus" id="newSale" aria-label="New sale">+</button></div><div class="top" style="width:100%"><button class="round" id="flAct" aria-label="Table actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7-2.6"/></svg></button><button class="mpick" id="mpick2"><span>Floor plan</span> <b>Dandridge</b></button></div>`;
   if(tab==='floor')return `<div class="crumb"><b>Dandridge</b></div>${fl?'':'<button class="tab" id="flAct" style="padding:10px 14px;background:var(--tile);border-radius:999px">Actions</button>'}`;
   if(tab==='orders')return `<div class="crumb"><b style="border:0;font-size:22px">Orders</b></div>`;
   if(tab==='tx')return `<div class="crumb"><b style="border:0;font-size:22px">Transactions</b></div>`;
   if(tab==='more')return '';
+  if(tab==='notes')return `<button class="round" id="notesBack" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 10H4m5-5-5 5 5 5"/></svg></button><div class="crumb"><b style="border:0;font-size:22px">My order notes</b></div>${tools}`;
   if(!cat&&!group&&!q&&tab==='menu'&&!top.search)return `<div class="crumb"><button class="tab ${top.kp?'on':''}" id="kp">Keypad</button><button class="tab ${top.kp?'':'on'}" id="hm">Menu</button></div>${tools}`;
   if(top.search)return `${back}<div class="crumb"><b>Search</b></div>`;
   return `${back}<div class="crumb">${group?`<button id="catcrumb">${esc(cat.name)}</button><span>›</span><b>${esc(group)}</b>`:`<b>${esc(cat.name)}</b>`}</div>${tools}`;
@@ -381,12 +393,12 @@ function hhTop(){
   let h=`<div class="hhh"><div><h2>${c.table?esc(c.table):'New Sale'}</h2><div class="sub">${c.covers?c.covers+' Covers':'No Covers'}${c.togo?' · To Go':''}</div></div><button class="hsave" id="saveBtn" ${c.items.length?'':'disabled'}>Save</button></div><div class="ctabs">${['menu','check','actions','guest'].map(k=>`<button data-ctab="${k}" class="${ctab===k?'on':''}">${k[0].toUpperCase()+k.slice(1)}${k==='check'&&nItems?` <span class="cnt">${nItems}</span>`:''}</button>`).join('')}</div>`;
   if(ctab!=='menu')return h;
   if(top.search)return h+`<div class="top">${topBar()}</div>`;
-  return h+`<div class="top"><button class="round" id="searchBtn" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg></button><button class="mpick" id="mpick"><span>Menus</span> <b>El Machete (Dandridge)</b></button></div>`;
+  return h+`<div class="top"><button class="round" id="searchBtn" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg></button><button class="round mic" id="micBtn" aria-label="Say the order"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4 9.5a6 6 0 0 0 12 0M10 15.5v2.5"/></svg></button><button class="mpick" id="mpick"><span>Menus</span> <b>El Machete (Dandridge)</b></button></div>`;
 }
 function top(){}
 function home(){
   let h='';
-  const tile=(id,c,r)=>{const k=byId[id];return `<button class="t cat ${k.c}" style="grid-column:${c+1};grid-row:${r+1}" data-cat="${id}">${ico}${esc(k.name)}</button>`};
+  const tile=(id,c,r)=>{const k=byId[id];return `<button class="t cat ${k.c}" style="grid-column:${c+1};grid-row:${r+1}" data-cat="${id}">${ico}${esc(k.name)}${markN(i=>i.cid===id)}</button>`};
   let pal='';
   for(let r=0;r<Math.max(...COLS.map(c=>c.length));r++)COLS.forEach((col,c)=>{const id=col[r];if(!id)return;if(id==='paletas')pal=tile(id,c,r);else h+=tile(id,c,r)});
   const c=cur();
@@ -401,9 +413,9 @@ function home(){
   return `<div class="grid home">${h}</div>`;
 }
 function itemTile(i){
-  if(i.g)return `<button class="t group" data-group="${esc(i.g)}">${ico}<span>${esc(i.g)}</span><small>${i.items?i.items.length+' items':'items not photographed'}</small></button>`;
+  if(i.g)return `<button class="t group" data-group="${esc(i.g)}">${ico}<span>${esc(i.g)}</span>${markN(x=>x.cid===cat?.id&&x.grp===i.g)}<small>${i.items?i.items.length+' items':'items not photographed'}</small></button>`;
   if(i.two)return `<button class="t" data-two="${esc(i.two)}">${ASKT.has(i.two)?`<span class="tags">${askTags(i.two)}</span>`:''}${esc(i.two)}<small>2 Prices</small></button>`;
-  return `<button class="t${hl===i.n?' hl':''}" data-item="${esc(i.n)}">${OFFMENU.has(i.n)||ASKM[i.n]||ASKT.has(i.n)?`<span class="tags">${OFFMENU.has(i.n)?'<span class="off">not on menu</span>':''}${askTags(i.n)}</span>`:''}${esc(i.n)}${i.p!=null?`<small>${i.dd||/printed menu/.test(i.why||'')?'≈ ':''}${money(i.p)}</small>`:''}</button>`;
+  return `<button class="t${hl===i.n?' hl':''}${(S.marks||[]).includes(i.n)?' mk':''}" data-item="${esc(i.n)}">${OFFMENU.has(i.n)||ASKM[i.n]||ASKT.has(i.n)?`<span class="tags">${OFFMENU.has(i.n)?'<span class="off">not on menu</span>':''}${askTags(i.n)}</span>`:''}${esc(i.n)}${i.p!=null?`<small>${i.dd||/printed menu/.test(i.why||'')?'≈ ':''}${money(i.p)}</small>`:''}</button>`;
 }
 function catView(){
   let items=cat.items;const rb=cat.id==='bar'?'<p class="rnote">Bar Drinks is in learning mode: tap a drink to see what\'s in it.</p>':'';
@@ -463,7 +475,7 @@ function txView(){
 }
 const MORE=['Items','Cash Management','Shift reports','Live sales','Close of day','Customers','Staff','Reports','Inventory','Online','Invoices','Estimates','Contracts','Payment links','Notifications','Suggest a feature',"What's New",'Support','Messages','Settings'];
 function moreView(){
-  return `<div class="more"><h3>Welcome back</h3><div class="sub">El Machete Dandridge</div><div class="mode"><div>Mode</div><div class="sub">Dandridge Mode</div></div><div class="mgrid">${(HH.matches?['Transactions',...MORE]:MORE).map(m=>`<button data-more="${esc(m)}">${esc(m)}</button>`).join('')}</div><p class="ver">Square for Restaurants · the real register runs version 7.37</p></div>`;
+  return `<div class="more"><h3>Welcome back</h3><div class="sub">El Machete Dandridge</div><div class="mode"><div>Mode</div><div class="sub">Dandridge Mode</div></div><div class="mgrid">${(HH.matches?['My order notes','Transactions',...MORE]:['My order notes',...MORE]).map(m=>`<button data-more="${esc(m)}">${esc(m)}</button>`).join('')}</div><p class="ver">Square for Restaurants · the real register runs version 7.37</p></div>`;
 }
 
 /* ---------- check pane ---------- */
@@ -504,8 +516,126 @@ $('login').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   const k=b.dataset.pin;if(k==null)return;if(k==='del')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;drawPin();
   if(pin.length===4)setTimeout(()=>{$('login').hidden=true;S.loggedOut=false;pin='';render()},180)});
 document.addEventListener('keydown',e=>{if($('login').hidden)return;if(/^\d$/.test(e.key)&&pin.length<4){pin+=e.key;drawPin();if(pin.length===4)setTimeout(()=>{$('login').hidden=true;S.loggedOut=false;pin='';render()},180)}else if(e.key==='Backspace'){pin=pin.slice(0,-1);drawPin()}});
+/* ---------- voice order pad ---------- */
+const NUMW={a:1,an:1,one:1,won:1,two:2,too:2,three:3,four:4,for:0,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+const STOP=new Set('the of de del la el los las con with and please i id like want can get me order orders gonna have will we us she he they let lets um uh okay ok so then also plus is it be give just some on side'.split(' '));
+const ALIAS={coke:'pepsi',cokes:'pepsi',sprite:'starry',sprites:'starry',chimi:'chimichanga',chimis:'chimichanga',chimichangas:'chimichanga',enchiladas:'enchilada',fajitas:'fajita',tacos:'taco',quesadillas:'quesadilla',burritos:'burrito',nachos:'nacho',dips:'dip',steak:'steak',steaks:'steak',beef:'beef',margaritas:'margarita',sopapillas:'sopapilla',tamales:'tamale',chips:'chip',salsas:'salsa',kids:'kid',kid:'kid',shrimps:'shrimp',combos:'combo',queso:'cheese',quesadia:'quesadilla',casadia:'quesadilla',casadilla:'quesadilla',fahita:'fajita',fajitas:'fajita',chimmy:'chimichanga',burrito:'burrito'};
+const stem=w=>{w=w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');if(ALIAS[w])return ALIAS[w];if(w.length>4&&w.endsWith('es')&&!w.endsWith('ses'))w=w.slice(0,-2);else if(w.length>3&&w.endsWith('s'))w=w.slice(0,-1);return ALIAS[w]||w};
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let pr=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,pr+(a[i-1]===b[j-1]?0:1));pr=t}}return d[b.length]};
+const teq=(a,b)=>a===b||(a.length>4&&b.length>4&&lev(a,b)<=1);
+const MODW={chicken:'Chicken',steak:'Steak',shrimp:'Shrimp',mix:'Mix',mixed:'Mix',pork:'Pork',carnita:'Carnitas',chorizo:'Chorizo',pastor:'Al Pastor',ground:'Ground Beef',shredded:'Shredded',corn:'Corn tortillas',flour:'Flour tortillas',flower:'Flour tortillas'};
+let VI=null;
+function voiceIndex(){if(VI)return VI;VI=ALL.filter(i=>i.cid&&!/Top US|House Recipes/.test(i.grp||'')).map(i=>({i,t:[...new Set(i.n.split(/[\s\-\/&,()']+/).map(stem).filter(w=>w&&!STOP.has(w)))]}));return VI}
+function splitOrder(text){
+  const words=text.toLowerCase().replace(/[,.;!?]/g,' , ').split(/\s+/).filter(Boolean);
+  const chunks=[];let cur=[];const push=()=>{if(cur.length)chunks.push(cur);cur=[]};
+  for(let k=0;k<words.length;k++){const w=words[k];
+    if(w===','||w==='and'||w==='plus'||w==='also'||w==='then'){
+      // keep "and" inside mods like "no onion and no cheese" together
+      if(w==='and'&&/^(no|extra|without|light)$/.test(words[k+1]||'')){continue}
+      push();continue}
+    const q=/^\d+$/.test(w)?+w:(NUMW[w]??null);
+    if(q&&cur.some(x=>!(/^\d+$/.test(x))&&NUMW[x]==null)&&!(w==='a'||w==='an'))push();
+    cur.push(w)}
+  push();return chunks;
+}
+function parseChunk(ws){
+  let q=1,k=0;const raw=ws.join(' ');
+  if(ws[0]&&(/^\d+$/.test(ws[0])||NUMW[ws[0]])){q=+ws[0]||NUMW[ws[0]];k=1}
+  const mods=[],core=[];
+  for(;k<ws.length;k++){const w=ws[k];
+    if(/^(no|without|extra|light|add|sub)$/.test(w)&&ws[k+1]){const lab={no:'No',without:'No',extra:'Extra',light:'Light',add:'Add',sub:'Sub'}[w];if(ws[k+1]==='the')k++;const two=(ws[k+1]||'')+' '+(ws[k+2]||''),three=two+' '+(ws[k+3]||'');
+      const MW=['pico de gallo','sour cream','cheese sauce','refried beans','black beans','green onion','bell pepper','bell peppers','green onions','cheese dip'];
+      if(MW.includes(three.trim())){mods.push(lab+' '+three.trim());k+=3}else if(MW.includes(two.trim())){mods.push(lab+' '+two.trim());k+=2}else if(ws[k+1]){mods.push(lab+' '+ws[k+1]);k++}continue}
+    if(w==='on'&&ws[k+1]==='the'&&ws[k+2]==='side'){mods.push('on the side');k+=2;continue}
+    core.push(w)}
+  const toks=core.map(stem).filter(w=>w&&!STOP.has(w)&&NUMW[w]==null);
+  let best=null,bs=0;
+  for(const e of voiceIndex()){let m=0;const used=new Set();
+    for(const t of e.t){const hit=toks.findIndex((x,ix)=>!used.has(ix)&&teq(x,t));if(hit>=0){m++;used.add(hit)}}
+    if(!m)continue;
+    const generic=e.t.filter(t=>!MODW[t]).length&&!e.t.some((t,ix)=>!MODW[t]&&toks.some(x=>teq(x,t)));
+    if(generic&&toks.some(x=>!MODW[x]))continue;
+    const sc=m*2-(e.t.length-m)*.7-(toks.length-m)*.25-(/lunch/i.test(e.i.n)&&!toks.includes('lunch')?.3:0)-(/^kid/i.test(e.i.n)&&!toks.includes('kid')?.8:0)-(e.i.cid==='bar'&&!toks.some(x=>/margarita|beer|drink|shot|tequila|vodka|rum|whiskey/.test(x))?.2:0);
+    if(sc>bs){bs=sc;best={e,used}}}
+  if(!best||bs<1)return {q,raw,miss:1,mods};
+  const it=best.e.i,itT=new Set(best.e.t);
+  toks.forEach(x=>{if(MODW[x]&&![...itT].some(t=>teq(t,x)))mods.push(MODW[x])});
+  return {q,raw,n:it.n,mods:[...new Set(mods)]};
+}
+function parseOrder(text){
+  const out=[];
+  for(const ws of splitOrder(text)){
+    const hasQ=ws[0]&&(/^\d+$/.test(ws[0])||(NUMW[ws[0]]&&ws[0]!=='a'&&ws[0]!=='an'));
+    const modOnly=!hasQ&&out.length&&(/^(no|without|extra|light|add|sub|on)$/.test(ws[0])||ws.every(w=>MODW[stem(w)]||STOP.has(w)||/^tortillas?$/.test(w)));
+    if(modOnly){const l=parseChunk(['x',...ws]);const prev=out[out.length-1];
+      const extra=[...l.mods,...(l.miss?ws.filter(w=>MODW[stem(w)]).map(w=>MODW[stem(w)]):[])];
+      prev.mods=[...new Set([...(prev.mods||[]),...extra])];prev.raw+=', '+ws.join(' ');continue}
+    out.push(parseChunk(ws))}
+  return out.filter(l=>l.n||l.raw.replace(/[^a-z]/g,'').length>2)}
+let rec=null,vtext='',vint='';
+function micDialog(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  vtext='';vint='';
+  dialog(`<h3>Say the order</h3><p class="sub">${SR?'Read the order back in your own voice, like "one fajita chicken, flour, no onion, and two cheese dip". Tap Done when you finish.':'This browser can\'t hear you. Type the order instead (Safari on iPhone and Chrome on Android can hear).'}</p>
+  <div class="vwave ${SR?'on':''}" id="vwave"><i></i><i></i><i></i><i></i><i></i><span id="vstat">${SR?'Listening…':''}</span></div>
+  <textarea id="vtxt" class="input" rows="4" placeholder="What you said shows up here. You can fix it by typing."></textarea>
+  <div class="r2"><button id="vx">Cancel</button><button class="pri" id="vgo">Done</button></div>`,b=>{
+    b.querySelector('#vx').onclick=()=>{stopRec();close()};
+    b.querySelector('#vgo').onclick=()=>{stopRec();const t=$('vtxt').value.trim();if(!t)return toast('Nothing heard yet');padFromText(t)};
+    b.querySelector('#vtxt').oninput=e=>{vtext=e.target.value;vint=''};
+  });
+  if(!SR)return;
+  try{rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
+    rec.onresult=e=>{let fin='',int='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else int+=r[0].transcript}
+      if(fin)vtext=(vtext+' '+fin).replace(/\s+/g,' ').trim();vint=int;const ta=$('vtxt');if(ta)ta.value=(vtext+' '+vint).trim()};
+    rec.onerror=e=>{const st=$('vstat');if(st)st.textContent=e.error==='not-allowed'?'Mic blocked. Allow the microphone for this site in Settings, or type.':'Mic stopped ('+e.error+'). Type or tap the mic again.';$('vwave')?.classList.remove('on')};
+    rec.onend=()=>{$('vwave')?.classList.remove('on');const st=$('vstat');if(st&&st.textContent==='Listening…')st.textContent='Stopped. Tap Done, or fix the text first.'};
+    rec.start()}catch(e){$('vstat').textContent='Mic could not start. Type the order instead.'}
+}
+function stopRec(){try{rec&&rec.stop()}catch(e){}rec=null}
+function padFromText(text){
+  const lines=parseOrder(text);const c=cur();
+  const note={id:'n'+Date.now(),time:Date.now(),table:c.table||'',text,lines,rung:[]};
+  S.notes=[note,...(S.notes||[])].slice(0,60);
+  S.marks=[...new Set([...(S.marks||[]),...lines.filter(l=>l.n).map(l=>l.n)])];
+  save();render();showPad(note.id);
+}
+function padLine(l,i,note){
+  if(!l.n)return `<div class="pl miss"><div><b>${l.q>1?l.q+' × ':''}“${esc(l.raw)}”</b><small>Didn't match a button. Try search.</small></div></div>`;
+  const it=ALL.find(x=>x.n===l.n),done=note.rung.includes(i);
+  return `<div class="pl ${done?'done':''}"><div><b>${l.q>1?l.q+' × ':''}${esc(l.n)}</b>${l.mods.length?`<em>${esc(l.mods.join(' · '))}</em>`:''}<small>${esc(it?.cat||'')}</small></div><div class="plb"><button data-pgo="${esc(l.n)}">Show</button><button data-pring="${i}" ${done?'disabled':''}>${done?'Rung in':'Ring in'}</button></div></div>`;
+}
+function showPad(id){
+  const note=(S.notes||[]).find(n=>n.id===id);if(!note)return;
+  const ok=note.lines.filter(l=>l.n).length;
+  dialog(`<h3>Order pad${note.table?' · '+esc(note.table):''}</h3><p class="sub">“${esc(note.text)}”</p>
+  <div class="pls">${note.lines.map((l,i)=>padLine(l,i,note)).join('')||'<p class="sub">Nothing matched.</p>'}</div>
+  <p class="fine" style="font-size:12px;color:var(--mute);margin:0">Matched items are marked in yellow on the menu tabs. Saved in More › My order notes.</p>
+  <div class="r2"><button id="px">Close</button><button class="pri" id="pall" ${ok?'':'disabled'}>Ring all in</button></div>`,b=>{
+    b.querySelector('#px').onclick=close;
+    b.querySelector('#pall').onclick=()=>{note.lines.forEach((l,i)=>{if(l.n&&!note.rung.includes(i))ringPad(note,i,1)});close();render()};
+    b.onclick=e=>{const x=e.target.closest('button');if(!x)return;
+      if(x.dataset.pgo){close();const i=ALL.find(y=>y.n===x.dataset.pgo);tab='menu';fl=null;cat=byId[i.cid];group=i.grp||null;top.search=false;top.kp=false;if(HH.matches)ctab='menu';hl=i.n;render();document.querySelector('.t.hl')?.scrollIntoView({block:'center',behavior:'smooth'})}
+      if(x.dataset.pring!=null){ringPad(note,+x.dataset.pring);showPad(note.id)}};
+  });
+}
+function ringPad(note,i,quiet){
+  const l=note.lines[i],it=ALL.find(x=>x.n===l.n);if(!it)return;
+  note.rung.push(i);
+  const left=(S.notes||[]).some(n=>n.lines.some((m,j)=>m.n===l.n&&!n.rung.includes(j)));
+  if(!left)S.marks=(S.marks||[]).filter(m=>m!==l.n);
+  const c=cur();c.items.push({n:it.n,p:(it.p??0),q:l.q,mod:l.mods.join(' · '),note:it.p==null?'price not photographed':'',seat:0,ful:'',user:'',disc:0,lbd:false,noTN:false});
+  if(!quiet)toast('Rung in '+(l.q>1?l.q+' × ':'')+it.n);save();
+}
+function markN(f){const n=(S.marks||[]).filter(m=>{const i=ALL.find(x=>x.n===m);return i&&f(i)}).length;return n?`<span class="mkb">${n}</span>`:''}
+function notesView(){
+  const N=S.notes||[];
+  if(!N.length)return `<div class="blank"><b>No order notes yet</b>Tap the mic next to search and read an order back. Each one is saved here like your notepad.</div>`;
+  return `<div class="notes">${(S.marks||[]).length?`<button class="pill" id="clrMarks">Clear yellow marks (${S.marks.length})</button>`:''}${N.map(n=>`<button class="nt" data-note="${n.id}"><span><b>${n.table?esc(n.table):'No table'}</b><small>${new Date(n.time).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}</small></span><span>${esc(n.lines.filter(l=>l.n).map(l=>(l.q>1?l.q+'× ':'')+l.n+(l.mods.length?' ('+l.mods.join(', ')+')':'')).join(' · ')||'—')}<small>“${esc(n.text)}”</small></span></button>`).join('')}<button class="pill" id="clrNotes" style="margin-top:12px">Delete all notes</button></div>`;
+}
 function render(){
-  const full=tab==='orders'||tab==='tx'||tab==='more'||(HH.matches&&tab==='floor');
+  const full=tab==='orders'||tab==='tx'||tab==='more'||tab==='notes'||(HH.matches&&tab==='floor');
   $('screen').classList.toggle('hhf',HH.matches&&tab==='floor');
   $('screen').classList.toggle('full',full);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
@@ -515,7 +645,7 @@ function render(){
   $('top').innerHTML=hh?hhTop():topBar();
   const osb=document.querySelector('.cbody'),oscr=osb?osb.scrollTop:0,ocat=osb?osb.dataset.k:'';
   const cc=cur(),ni=cc.items.reduce((a,l)=>a+l.q,0);
-  $('body').innerHTML=(hh&&ctab==='menu'&&ni?`<button class="hhbar" data-ctab="check"><span>${ni} item${ni>1?'s':''} on ${cc.table?esc(cc.table):'check'}</span><b>${money(totals(cc).total)} · View check ›</b></button>`:'')+(hh&&ctab!=='menu'?`<div class="hhpane">${asideView(true)}</div>`:tab==='floor'?floorView():tab==='orders'?ordersView():tab==='tx'?txView():tab==='more'?moreView():top.search?searchView():top.kp?keypadView():hh&&cat?home()+catSheet():cat?catView():home());
+  $('body').innerHTML=(hh&&ctab==='menu'&&ni?`<button class="hhbar" data-ctab="check"><span>${ni} item${ni>1?'s':''} on ${cc.table?esc(cc.table):'check'}</span><b>${money(totals(cc).total)} · View check ›</b></button>`:'')+(hh&&ctab!=='menu'?`<div class="hhpane">${asideView(true)}</div>`:tab==='floor'?floorView():tab==='orders'?ordersView():tab==='tx'?txView():tab==='more'?moreView():tab==='notes'?notesView():top.search?searchView():top.kp?keypadView():hh&&cat?home()+catSheet():cat?catView():home());
   if(hh&&cat&&!top.search&&!top.kp)bindSheet();
   const nsb=document.querySelector('.cbody');if(nsb&&nsb.dataset.k===ocat)nsb.scrollTop=oscr;else if(nsb)$('cpanel').classList.add('up');
   if(!full)$('aside').innerHTML=asideView();
@@ -528,6 +658,7 @@ function add(n,p,extra){
   const plain=l=>!l.seat&&!l.disc&&!l.lbd&&!l.noTN&&!l.ful&&!l.user;
   const ex=plain(e)&&c.items.find(l=>l.n===n&&l.p===p&&(l.mod||'')===(e.mod||'')&&!l.comp&&plain(l));
   if(ex)ex.q+=e.q||1;else c.items.push({n,p,q:e.q||1,mod:e.mod||'',note:e.note||'',seat:e.seat||0,ful:e.ful||'',user:e.user||'',disc:e.disc||0,lbd:!!e.lbd,noTN:!!e.noTN});
+  if(S.marks)S.marks=S.marks.filter(m=>m!==n);
   sel=-1;if(HH.matches)toast('Added '+n+(e.q>1?' × '+e.q:''));else ctab='check';render();checkDrill();
 }
 function addItem(n,force){
@@ -758,6 +889,8 @@ document.body.addEventListener('click',e=>{
   if(d.tip){const t=S.txs.find(x=>x.id===txSel);if(d.tip==='custom')return form('Custom tip',[['tp','Tip amount','','decimal']],v=>{t.tip=cents(parseFloat(v.tp)||0);t.tipPct='custom';render()});t.tipPct=+d.tip;t.tip=cents(t.sub*t.tipPct);return render()}
   if(d.txa){const t=S.txs.find(x=>x.id===txSel);if(d.txa==='refund'){t.refunded=true;toast('Refunded (practice)');return render()}return toast(d.txa+' (pretend)')}
   if(d.more==='Transactions'){tab='tx';return render()}
+  if(d.more==='My order notes'){tab='notes';return render()}
+  if(d.note)return showPad(d.note);
   if(d.more)return toast(d.more+' is a manager screen. Not part of the trainer.');
   switch(b.id){
     case 'back':if(top.search){top.search=false;q=''}else if(group)group=null;else cat=null;return render();
@@ -766,6 +899,10 @@ document.body.addEventListener('click',e=>{
     case 'kp':top.kp=true;return render();
     case 'hm':top.kp=false;cat=null;group=null;return render();
     case 'searchBtn':top.search=true;cat=null;group=null;render();return $('sq')?.focus();
+    case 'micBtn':return micDialog();
+    case 'notesBack':tab='more';return render();
+    case 'clrMarks':S.marks=[];hl=null;return render();
+    case 'clrNotes':return dialog(`<h3>Delete all order notes?</h3><div class="r2"><button id="cn0">Cancel</button><button class="pri" id="cn1">Delete</button></div>`,bx=>{bx.querySelector('#cn0').onclick=close;bx.querySelector('#cn1').onclick=()=>{S.notes=[];S.marks=[];close();render()}});
     case 'logoutBtn':S.loggedOut=true;sel=-1;save();return showLogin();
     case 'newSale':S.cur=newCheck();tab='menu';ctab='menu';cat=null;group=null;top.search=false;return render();
     case 'mpick2':return toast('Dandridge is the only floor plan');
