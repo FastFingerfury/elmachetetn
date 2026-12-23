@@ -684,7 +684,7 @@ const mfmt=ls=>{if(Math.max(...ls.map(l=>l.length))<=38)return ls.map(esc).join(
 let pp={i:0,photo:false,z:1};
 function mpage(i){const p=MPG[i];return `<div class="mp" style="font-size:${(HH.matches?14:12)*pp.z}px"><div class="pt">${esc(p.t)}</div>${p.sub.map(x=>`<div class="ps">${esc(x)}</div>`).join('')}`+p.b.map(e=>e.t==='ban'?`<div class="h2"><span>${esc(e.x)}</span></div>`:e.t==='h'?`<div class="it"><span class="nm">${esc(e.x)}</span></div>`:e.t==='gap'?'<div style="height:.6em"></div>':e.t==='img'?`<figure class="mph"><img src="${e.src}" alt="${esc(e.cap||'Dish photo')}" loading="lazy">${e.cap?`<figcaption>${esc(e.cap)}</figcaption>`:''}</figure>`:`<div class="ds">${mfmt(e.x)}</div>`).join('')+`<div class="ft"><img src="${MLOGO}" alt="El Machete"><div class="ps" style="margin:0">DANDRIDGE TN</div></div></div>`}
 function paperView(){
-  return `<div class="ppbar"><div class="ppch">${MPG.map((p,i)=>`<button data-pp="${i}" class="${pp.i===i?'on':''}">${i+1}. ${esc(p.t.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()))}</button>`).join('')}</div>
+  return `<div class="ppbar"><div class="ppch">${MPG.map((p,i)=>`<button data-mpp="${i}" class="${pp.i===i?'on':''}">${i+1}. ${esc(p.t.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()))}</button>`).join('')}</div>
   <div class="pptools"><button data-ppa="prev" ${pp.i?'':'disabled'} aria-label="Previous page">‹</button><span>Page ${pp.i+1} of ${MPG.length}</span><button data-ppa="next" ${pp.i<MPG.length-1?'':'disabled'} aria-label="Next page">›</button><span style="flex:1"></span><button data-ppa="out" aria-label="Smaller">A−</button><button data-ppa="in" aria-label="Bigger">A+</button><button data-ppa="photo" class="${pp.photo?'on':''}">${pp.photo?'Typed page':'Photo'}</button></div></div>
   <div class="ppview">${pp.photo?`<img class="ppimg" src="m/p${pp.i+1}.jpg" alt="Photo of menu page ${pp.i+1}" style="width:${pp.z*100}%">`:mpage(pp.i)}</div>
   <p class="fine" style="font-size:12px;color:var(--mute);margin:8px 2px">Typed word for word from your menu photos (typos kept). Page 10, the drinks page, isn't photographed yet.</p>`;
@@ -884,15 +884,19 @@ function finish(c,t,tender,change){
 
 /* ---------- drills ---------- */
 function newDrill(){
-  const pool=ALL.filter(i=>!/^(Refill|Water|After 3pm Or Sunday Lunch)$/.test(i.n)&&!i.two&&!i.mods&&!['bar','bev','desserts','paletas','extras'].includes(i.cid)&&!/drink/i.test(i.grp||''));
-  const pick=[];const n=2+Math.floor(Math.random()*3);
-  while(pick.length<n){const i=pool[Math.floor(Math.random()*pool.length)];if(!pick.find(p=>p.n===i.n))pick.push({n:i.n,q:Math.random()<.25?2:1})}
+  // food on the printed menu that guests order most. Best sellers (DoorDash) count 3x.
+  const TOP=['Cheese Dip','Pollo Loco','Chimichangas','Texas Fajitas','Texas Quesadilla','Quesadilla Loca','El Machete Platter','Nacho Fajitas','Loco Dip'];
+  const COMMON=['Guacamole Dip','Nacho Locos','Taco Salad','Queso Flameado','Fajita Chicken','Fajita Steak','Shrimp Fajitas','Fajitas Combo for 2','Fajita Style Quesadilla','Cheese Quesadilla','Carne Asada','La Arrachera','Arroz Con Pollo','Chori Pollo','Steak & Shrimp Platter','Piña Loca','Hawaiian Chicken Platter','Super Combo Burrito','El Machete Burrito','Burrito Tejano','Enchiladas Verdes','Enchiladas Locas','Tacos De Asada','Tacos Al Pastor','Tacos De Pollo','Quesabirria','Camarones Platter','Mojarra','Kids Cheese Quesadilla','Kids Chicken Tenders','Pollo Loco Lunch','Fajitas Lunch','Chimichangas Lunch','Speedy Gonzales Lunch'];
+  const have=n=>ALL.some(i=>i.n===n)&&!OFFMENU.has(n);
+  const pool=[...TOP.filter(have).flatMap(n=>[n,n,n]),...COMMON.filter(have)].map(n=>ALL.find(i=>i.n===n));
+  const pick=[];const n=1;// one dish at a time (Takashi, Dec 23)
+  while(pick.length<n){const i=pool[Math.floor(Math.random()*pool.length)];if(!pick.find(p=>p.n===i.n))pick.push({n:i.n,q:1})}
   S.drill={want:pick,start:Date.now(),done:false,best:S.drill?.best??null};
   const c=cur();c.items=[];sel=-1;cat=null;group=null;top.search=false;top.kp=false;tab='menu';ctab=HH.matches?'menu':'check';render();
 }
 function checkDrill(){
   const d=S.drill;if(!d||d.done)return;const c=cur();
-  const ok=d.want.every(w=>c.items.filter(l=>l.n===w.n).reduce((a,l)=>a+l.q,0)===w.q)&&c.items.every(l=>d.want.some(w=>w.n===l.n));
+  const bn=n=>n.replace(/ \(price \d\)$/,'');const ok=d.want.every(w=>c.items.filter(l=>bn(l.n)===w.n).reduce((a,l)=>a+l.q,0)===w.q)&&c.items.every(l=>d.want.some(w=>w.n===bn(l.n)));
   if(ok){d.done=true;d.secs=Math.round((Date.now()-d.start)/1000);if(d.best==null||d.secs<d.best)d.best=d.secs;renderDrill();save()}
 }
 function renderDrill(){
@@ -916,7 +920,7 @@ document.body.addEventListener('click',e=>{
   if(d.act)return act(d.act);
   if(d.ca)return checkAction(d.ca);
   if(d.ctab){ctab=d.ctab;return render()}
-  if(d.pp!=null){pp.i=+d.pp;render();document.querySelector('.ppview')?.scrollIntoView({block:'start'});return}
+  if(d.mpp!=null){pp.i=+d.mpp;render();document.querySelector('.ppview')?.scrollIntoView({block:'start'});return}
   if(d.ppa){const a=d.ppa;if(a==='prev'&&pp.i)pp.i--;else if(a==='next'&&pp.i<MPG.length-1)pp.i++;else if(a==='in')pp.z=Math.min(pp.z+.25,pp.photo?3:2);else if(a==='out')pp.z=Math.max(pp.z-.25,.75);else if(a==='photo'){pp.photo=!pp.photo;pp.z=1}render();if(a==='prev'||a==='next'){document.querySelector('.ppch .on')?.scrollIntoView({inline:'center',block:'nearest'})}return}
   if(d.key!=null){if(d.key==='C')keyAmt='';else if(d.key==='⌫')keyAmt=keyAmt.slice(0,-1);else if(keyAmt.length<7)keyAmt+=d.key;return render()}
   if(d.ldel!=null)return delLine(+d.ldel);
