@@ -910,6 +910,10 @@ function newDrill(){
 
   const c=cur();c.items=[];sel=-1;cat=null;group=null;top.search=false;top.kp=false;tab='menu';ctab=HH.matches?'menu':'check';render();
 }
+function drillRight(){const d=S.drill;if(!d)return false;const c=cur();if(!c.items.length)return false;
+  const bn=n=>n.replace(/ \(price \d\)$/,'');const PF=/^(Add|Extra|Side|Sub|Light|No|Allergy) /;const parts=l=>(l.mod||'').split(' · ').filter(Boolean);
+  const good=(l,w)=>(w.need||[]).every(x=>parts(l).includes(x))&&parts(l).filter(x=>PF.test(x)).every(x=>(w.need||[]).includes(x));
+  return d.want.every(w=>c.items.filter(l=>bn(l.n)===w.n&&good(l,w)).reduce((a,l)=>a+l.q,0)===w.q)&&c.items.every(l=>d.want.some(w=>w.n===bn(l.n)))}
 let nxF={};const flashNext=k=>{nxF={k,u:Date.now()+1500};render();clearTimeout(flashNext.t);flashNext.t=setTimeout(render,1600)};
 // Checked only when Takashi taps Next (Dec 23): right = next guest, wrong = list of what's off.
 function checkDrill(){
@@ -919,10 +923,10 @@ function checkDrill(){
   const miss=(l,w)=>(w.need||[]).filter(x=>!parts(l).includes(x)),extra=(l,w)=>parts(l).filter(x=>PF.test(x)&&!(w.need||[]).includes(x));
   const good=(l,w)=>!miss(l,w).length&&!extra(l,w).length;
   if(!c.items.length){flashNext('bad');return toast('Nothing on the check yet. Tap Voice to hear the guest again.','bad')}
-  const ok=d.want.every(w=>c.items.filter(l=>bn(l.n)===w.n&&good(l,w)).reduce((a,l)=>a+l.q,0)===w.q)&&c.items.every(l=>d.want.some(w=>w.n===bn(l.n)));
+  const ok=drillRight();
   if(ok){d.secs=Math.round((Date.now()-d.start)/1000);const best=d.best==null||d.secs<d.best;
     toast(`Correct! ${d.want.map(w=>(w.q>1?w.q+'× ':'')+w.n).join(' + ')} in ${d.secs}s${best?' (best)':''}. Here's your next guest.`,'ok');
-    if(best)d.best=d.secs;S.marks=(S.marks||[]).filter(m=>!d.want.some(w=>w.n===m));newDrill();save();flashNext('ok');return speak(S.drill.say)}
+    if(best)d.best=d.secs;S.marks=(S.marks||[]).filter(m=>!d.want.some(w=>w.n===m));newDrill();save();return speak(S.drill.say)}
   const out=[];
   c.items.filter(l=>!d.want.some(w=>w.n===bn(l.n))).forEach(l=>out.push('Not ordered: '+l.n));
   for(const w of d.want){const ls=c.items.filter(l=>bn(l.n)===w.n),have=ls.reduce((a,l)=>a+l.q,0);
@@ -954,7 +958,7 @@ function drillBtns(){const d=S.drill;if(!S.shift)S.shift=new Date().getHours()>=
   const sh=`<button id="dS" class="sh" title="${S.shift==='pm'?'After 3 (no lunch)':'Before 3 (lunch included)'}" aria-label="${S.shift==='pm'?'After 3: no lunch menu. Tap for before 3':'Before 3: lunch menu included. Tap for after 3'}">${S.shift==='pm'?'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z"/></svg>':'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4"/></svg>'}</button>`;
   const dr=`<button id="drillBtn" class="dr" aria-label="New guest" title="New guest"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4v4h-4"/><path d="M15.6 8A6 6 0 1 0 16 11.5"/></svg></button>`;
   if(!d)return `<span class="dbtns">${sh}${dr}</span>`;
-  return `<span class="dbtns"><button id="dV" aria-label="Hear the guest again"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3V5L6 8z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/></svg>Voice</button><button id="dH" class="${d.hint?'on':''}">Hint</button>${sh}${dr}<button id="dN" class="nx ${nxF.k&&Date.now()<nxF.u?nxF.k:''}" aria-label="Check my order"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>Next</button></span>`}
+  return `<span class="dbtns"><button id="dV" aria-label="Hear the guest again"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3V5L6 8z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/></svg>Voice</button><button id="dH" class="${d.hint?'on':''}">Hint</button>${sh}${dr}<button id="dN" class="nx ${drillRight()?'ok':nxF.k&&Date.now()<nxF.u?nxF.k:''}" aria-label="Check my order"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>Next</button></span>`}
 function renderDrill(){
   const d=S.drill,el=$('drill');
   el.hidden=true;return; // Dec 23: no yellow bar; Voice + Hint sit next to New Sale
