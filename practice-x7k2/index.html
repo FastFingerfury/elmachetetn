@@ -219,6 +219,7 @@ textarea.input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border
 .pptools{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}aside .pptools{gap:4px;font-size:12px}aside .pptools button{min-width:30px;padding:0 7px}.pptools button{background:var(--tile);border-radius:999px;min-width:36px;min-height:34px;padding:0 10px;color:var(--ink);font-weight:600}.pptools button:disabled{opacity:.4}.pptools button.on{background:#4a2412;color:#fbeedd}
 .ppview{overflow:auto;border-radius:8px}.ppimg{display:block;max-width:none;border-radius:6px}.ppview .mp{max-width:none}
 aside .ppview{flex:1}aside:has(.ppview){overflow:auto}
+.dsay{font-style:normal;font-weight:400;font-size:13px;opacity:.8;flex-basis:100%;order:2}
 .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#1b1d1f;color:#fff;font-size:12px;font-weight:600;padding:0 5px;vertical-align:2px}
 .hhbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:8px;width:100%;background:#1b1d1f;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px;animation:pop .25s}
 @keyframes pop{from{transform:scale(.96);opacity:.6}}
@@ -891,7 +892,8 @@ function newDrill(){
   const pool=[...TOP.filter(have).flatMap(n=>[n,n,n]),...COMMON.filter(have)].map(n=>ALL.find(i=>i.n===n));
   const pick=[];const n=1;// one dish at a time (Takashi, Dec 23)
   while(pick.length<n){const i=pool[Math.floor(Math.random()*pool.length)];if(!pick.find(p=>p.n===i.n))pick.push({n:i.n,q:1})}
-  S.drill={want:pick,start:Date.now(),done:false,best:S.drill?.best??null};
+  S.drill={want:pick,start:Date.now(),done:false,best:S.drill?.best??null,say:guestLine(pick[0].n)};
+  if(S.voice)setTimeout(()=>speak(S.drill.say),250);
   const c=cur();c.items=[];sel=-1;cat=null;group=null;top.search=false;top.kp=false;tab='menu';ctab=HH.matches?'menu':'check';render();
 }
 function checkDrill(){
@@ -899,12 +901,24 @@ function checkDrill(){
   const bn=n=>n.replace(/ \(price \d\)$/,'');const ok=d.want.every(w=>c.items.filter(l=>bn(l.n)===w.n).reduce((a,l)=>a+l.q,0)===w.q)&&c.items.every(l=>d.want.some(w=>w.n===bn(l.n)));
   if(ok){d.done=true;d.secs=Math.round((Date.now()-d.start)/1000);if(d.best==null||d.secs<d.best)d.best=d.secs;renderDrill();save()}
 }
+/* guest voice: the browser reads the order out loud like a guest would */
+const SAYN={'Fajita Chicken':'chicken fajitas','Fajita Steak':'steak fajitas','Shrimp Fajitas':'shrimp fajitas','Fajitas Combo for 2':'fajita combo for two','Steak & Shrimp Platter':'steak and shrimp platter','Pollo Loco Lunch':'lunch Pollo Loco','Fajitas Lunch':'lunch fajitas','Chimichangas Lunch':'lunch chimichanga','Speedy Gonzales Lunch':'Speedy Gonzales lunch','Chimichangas':'chimichanga','Enchiladas Verdes':'enchiladas verdes','Tacos De Asada':'asada street tacos','Tacos Al Pastor':'al pastor tacos','Tacos De Pollo':'chicken street tacos','Kids Cheese Quesadilla':'kids cheese quesadilla','Kids Chicken Tenders':'kids chicken tenders','Chori Pollo':'Chori Pollo'};
+const pickr=a=>a[Math.floor(Math.random()*a.length)];
+function guestLine(n){
+  let x=SAYN[n]||n.replace(/&/g,'and');let extra='';
+  if(/fajita/i.test(x)&&!/quesadilla|nacho/i.test(x)&&Math.random()<.5)extra=pickr([' with flour tortillas',' with corn tortillas']);
+  if(/^chimichanga|lunch chimichanga/.test(x))extra=pickr([' with shredded chicken',' with ground beef','']);
+  if(/^kids/.test(x))return pickr([`And for my little one, a ${x}.`,`Can we get a ${x} for her?`,`He'll have the ${x}.`]);
+  return pickr([`Hi! Can I get the ${x}${extra}?`,`I'll have the ${x}${extra}, please.`,`Umm… let me do the ${x}${extra}.`,`Could I try the ${x}${extra}?`,`I think I want the ${x}${extra}.`,`Yeah, the ${x}${extra} for me.`]);
+}
+let VOICES=[];const loadV=()=>{VOICES=(speechSynthesis.getVoices()||[]).filter(v=>/^en[-_]US/i.test(v.lang))};if(window.speechSynthesis){loadV();speechSynthesis.onvoiceschanged=loadV}
+function speak(t){if(!window.speechSynthesis)return toast('This browser can\'t talk. Read the order instead.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VOICES.length)u.voice=pickr(VOICES.filter(v=>!/compact|eloquence|zarvox|bad news|bells|bubbles|cellos|whisper|jester|organ|trinoids|wobble|boing|albert|bahh|superstar|grandma|grandpa|rocko|shelley|flo|reed|sandy/i.test(v.name)).length?VOICES.filter(v=>!/compact|eloquence|zarvox|bad news|bells|bubbles|cellos|whisper|jester|organ|trinoids|wobble|boing|albert|bahh|superstar|grandma|grandpa|rocko|shelley|flo|reed|sandy/i.test(v.name)):VOICES);u.lang='en-US';u.rate=.95;speechSynthesis.speak(u)}
 function renderDrill(){
   const d=S.drill,el=$('drill');$('drillBtn').classList.toggle('on',!!d);$('drillBtn').textContent=d?'Stop drills':'Start a drill';
   if(!d){el.hidden=true;return}
   el.hidden=false;
   el.innerHTML=d.done?`Nice, rung in right in ${d.secs}s.<span>${d.best!=null?'Best: '+d.best+'s':''}</span><span class="sp"></span><button id="dNext">Next order</button>`
-   :`Ring in: <span>${d.want.map(w=>(w.q>1?w.q+'× ':'')+esc(w.n)).join(' · ')}</span><span class="sp"></span><button id="dHint" class="${d.hint?'on':''}">${d.hint?'Hide hint':'Hint'}</button>${d.hint?`<div class="hint">${d.want.map(w=>{const i=ALL.find(x=>x.n===w.n),have=cur().items.filter(l=>l.n===w.n).reduce((a,l)=>a+l.q,0);return `<button data-go="${esc(w.n)}" class="${have>=w.q?'got':''}"><b>${have>=w.q?'✓ ':''}${w.q>1?w.q+'× ':''}${esc(w.n)}</b><small>${esc(i.cat)}${have&&have<w.q?' · '+have+' of '+w.q+' rung':''}</small><i>Show me ›</i></button>`}).join('')}</div>`:''}`;
+   :`${S.voice&&!d.show?`<span>🔊 Listen to the guest</span>`:`Ring in: <span>${d.want.map(w=>(w.q>1?w.q+'× ':'')+esc(w.n)).join(' · ')}</span>${S.voice&&d.say?`<em class="dsay">“${esc(d.say)}”</em>`:''}`}<span class="sp"></span>${S.voice?`<button id="dSay">Repeat</button><button id="dShow">${d.show?'Hide order':'Show order'}</button>`:''}<button id="dVoice" class="${S.voice?'on':''}">${S.voice?'Voice on':'Guest voice'}</button><button id="dHint" class="${d.hint?'on':''}">${d.hint?'Hide hint':'Hint'}</button>${d.hint?`<div class="hint">${d.want.map(w=>{const i=ALL.find(x=>x.n===w.n),have=cur().items.filter(l=>l.n===w.n).reduce((a,l)=>a+l.q,0);return `<button data-go="${esc(w.n)}" class="${have>=w.q?'got':''}"><b>${have>=w.q?'✓ ':''}${w.q>1?w.q+'× ':''}${esc(w.n)}</b><small>${esc(i.cat)}${have&&have<w.q?' · '+have+' of '+w.q+' rung':''}</small><i>Show me ›</i></button>`}).join('')}</div>`:''}`;
 }
 
 /* ---------- events ---------- */
@@ -975,6 +989,9 @@ document.body.addEventListener('click',e=>{
     case 'printBtn':return toast(cur().items.length?'Check printed (pretend)':'Nothing to print');
     case 'drillBtn':if(S.drill){S.drill=null;return render()}return newDrill();
     case 'dNext':return newDrill();
+    case 'dVoice':S.voice=!S.voice;if(S.drill&&!S.drill.say)S.drill.say=guestLine(S.drill.want[0].n);if(S.voice&&S.drill&&!S.drill.done)speak(S.drill.say);else if(window.speechSynthesis)speechSynthesis.cancel();return render();
+    case 'dSay':return speak(S.drill.say);
+    case 'dShow':S.drill.show=!S.drill.show;return render();
     case 'dHint':S.drill.hint=!S.drill.hint;return render();
     case 'resetBtn':return dialog(`<h3>Reset practice data?</h3><p class="sub">Clears every open check, table and practice transaction.</p><div class="r2"><button id="rX">Cancel</button><button class="pri" id="rY">Reset</button></div>`,bx=>{bx.querySelector('#rX').onclick=close;bx.querySelector('#rY').onclick=()=>{S=fresh();close();tab='menu';cat=null;group=null;fl=null;render()}});
   }
