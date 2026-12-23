@@ -921,7 +921,7 @@ function speak(t){const d=S.drill;if(d&&d.clip&&t===d.say){try{if(window.speechS
 function drillBtns(){const d=S.drill;if(!d)return '';
   return `<span class="dbtns"><button id="dV" class="${d.done?'nx':''}" aria-label="${d.done?'Next guest':'Hear the guest'}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3V5L6 8z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/></svg>${d.done?'Next':'Voice'}</button>${d.done?'':`<button id="dH" class="${d.hint?'on':''}">Hint</button>`}</span>`}
 function renderDrill(){
-  const d=S.drill,el=$('drill');$('drillBtn').classList.toggle('on',!!d);$('drillBtn').textContent='Drill';
+  const d=S.drill,el=$('drill');$('drillBtn').classList.toggle('on',!!d);$('drillBtn').textContent=d?'Next drill':'Drill';
   el.hidden=true;return; // Dec 23: no yellow bar; Voice + Hint sit next to New Sale
   if(!d){el.hidden=true;return}
   el.hidden=false;
