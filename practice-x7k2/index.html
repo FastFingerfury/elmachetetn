@@ -264,8 +264,7 @@ aside .ppview{flex:1}aside:has(.ppview){overflow:auto}
   <b>El Machete register trainer</b>
   <span>Practice copy of the Dandridge register (Square for Restaurants). Nothing here charges a card or prints to the kitchen.</span>
   <span class="sp"></span>
-  <button id="drillBtn">Start a drill</button>
-  <button id="resetBtn">Reset practice data</button>
+  <button id="drillBtn">Drill</button>
 </header>
 <div class="drill" id="drill" hidden></div>
 <div class="screen" id="screen">
@@ -922,7 +921,7 @@ function speak(t){const d=S.drill;if(d&&d.clip&&t===d.say){try{if(window.speechS
 function drillBtns(){const d=S.drill;if(!d)return '';
   return `<span class="dbtns"><button id="dV" class="${d.done?'nx':''}" aria-label="${d.done?'Next guest':'Hear the guest'}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3V5L6 8z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/></svg>${d.done?'Next':'Voice'}</button>${d.done?'':`<button id="dH" class="${d.hint?'on':''}">Hint</button>`}</span>`}
 function renderDrill(){
-  const d=S.drill,el=$('drill');$('drillBtn').classList.toggle('on',!!d);$('drillBtn').textContent=d?'Stop drills':'Start a drill';
+  const d=S.drill,el=$('drill');$('drillBtn').classList.toggle('on',!!d);$('drillBtn').textContent='Drill';
   el.hidden=true;return; // Dec 23: no yellow bar; Voice + Hint sit next to New Sale
   if(!d){el.hidden=true;return}
   el.hidden=false;
@@ -996,7 +995,7 @@ document.body.addEventListener('click',e=>{
     case 'payBtn':return pay();
     case 'saveBtn':return saveCheck();
     case 'printBtn':return toast(cur().items.length?'Check printed (pretend)':'Nothing to print');
-    case 'drillBtn':if(S.drill){const n=S.drill.want[0].n;S.marks=(S.marks||[]).filter(m=>m!==n);S.drill=null;vAudio?.pause();return render()}newDrill();return speak(S.drill.say);
+    case 'drillBtn':if(S.drill){const n=S.drill.want[0].n;S.marks=(S.marks||[]).filter(m=>m!==n);vAudio?.pause()}newDrill();return speak(S.drill.say);
     case 'dNext':return newDrill();
     case 'dV':if(!S.drill||S.drill.done){newDrill();return speak(S.drill.say)}return speak(S.drill.say);
     case 'dH':{const d=S.drill;d.hint=!d.hint;const n=d.want[0].n;S.marks=(S.marks||[]).filter(m=>m!==n);if(d.hint)S.marks.push(n);return render()}
