@@ -925,7 +925,7 @@ function checkDrill(){
   if(!c.items.length){flashNext('bad');return toast('Nothing on the check yet. Tap Voice to hear the guest again.','bad')}
   const ok=drillRight();
   if(ok){d.secs=Math.round((Date.now()-d.start)/1000);const best=d.best==null||d.secs<d.best;
-    toast(`Correct! ${d.want.map(w=>(w.q>1?w.q+'× ':'')+w.n).join(' + ')} in ${d.secs}s${best?' (best)':''}. Here's your next guest.`,'ok');
+    $('toast').hidden=true;// no message when right: green Next already said so (Takashi, Dec 23)
     if(best)d.best=d.secs;S.marks=(S.marks||[]).filter(m=>!d.want.some(w=>w.n===m));newDrill();save();return speak(S.drill.say)}
   const out=[];
   c.items.filter(l=>!d.want.some(w=>w.n===bn(l.n))).forEach(l=>out.push('Not ordered: '+l.n));
