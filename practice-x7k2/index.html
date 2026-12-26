@@ -718,6 +718,7 @@ function add(n,p,extra){
 function addItem(n,force){
   const it=ALL.find(i=>i.n===n);if(!it)return;
   if(!force&&it.cid==='bar'&&RECIPE[n])return recipeCard(it);
+  if(DIRECT.has(it.n))return add(n,it.p??0,it.p==null||it.why?{note:it.why||'price not photographed'}:null);
   if(sheetGroups(it).length)return itemSheet(it);
   if(ASKM[n]||ASKT.has(n))return askGuest(it);
   if(it.mods)return dialog(`<h3>${esc(n)}</h3><p class="sub">Pick a choice.${it.mg?'':' Only the choices seen on receipts are here so far.'}</p><div class="r2">${it.mods.map((m,i)=>`<button data-m="${i}">${esc(mN(m))}${mP(m)?' +'+money(mP(m)):''}</button>`).join('')}</div>`,b=>b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{close();const m=it.mods[+x.dataset.m];add(n,(it.p||0)+mP(m),{mod:mN(m)})}));
@@ -760,25 +761,36 @@ const FAJ_GROUPS=it=>{
 };
 const PREFIX=[['Add','pg'],['Extra','pg'],['Side','pt'],['Sub','pt'],['Light','py'],['No','pr'],['Allergy','pr']];
 // Register order seen on the Pollo Loco screen (photo Dec 26): Variations, Chimi Mods, Tortilla Choice.
+// Rings straight onto the check on the real register; its mods open when you tap it on the check (Takashi, Dec 26)
+const DIRECT=new Set(['Arroz Con Pollo Lunch']);
+const hasCM=it=>MODOK.has(it.n)||DIRECT.has(it.n)||(it.cid==='lunchfav'&&!/^After 3pm/.test(it.n));// every Lunch Favorite opens its options (Takashi, Dec 26)
 const VARS={'Pollo Loco':[['Chicken Pollo Loco',14],['Steak Pollo Loco',15]]};
 function sheetGroups(it){
   if(it.cid==='fajitas')return FAJ_GROUPS(it);
   if(it.cid==='tacos'&&/^Tacos /.test(it.n))return FAJ_GROUPS(it).filter(g=>g.id==='tor'||g.id==='cm');
   if(it.n==='Fajita Shrimp Quesadilla')return FAJ_GROUPS(it).filter(g=>g.id==='cm'||g.id==='ap');
-  if(MODOK.has(it.n)||ASKM[it.n]||ASKT.has(it.n)){const G=[];
+  if(hasCM(it)||ASKM[it.n]||ASKT.has(it.n)){const G=[];
     if(VARS[it.n])G.push({id:'var',name:'Variations',req:1,single:1,abs:1,opts:VARS[it.n]});
     if(ASKM[it.n])G.push({id:'mt',name:'Meat',req:1,single:1,hint:'Ask the guest which meat.',opts:ASKM[it.n]});
     if(it.mods)G.push({id:'m',name:it.mg||'Choice',req:1,single:1,def:it.mg?0:null,opts:it.mods});
-    if(MODOK.has(it.n))G.push({...FAJ_GROUPS({n:'',cid:''}).find(g=>g.id==='cm'),hint:'Tap No, Add, Extra or Side first, then the ingredient.'});
+    if(hasCM(it))G.push({...FAJ_GROUPS({n:'',cid:''}).find(g=>g.id==='cm'),hint:'Tap No, Add, Extra or Side first, then the ingredient.'});
     if(ASKT.has(it.n))G.push({id:'tor',name:'Tortilla Choice',req:1,single:1,hint:'Ask the guest: corn or flour?',opts:['Corn Tortilla','Flour Tortilla']});
     return G}
   if(it.mods)return [{id:'m',name:it.mg||'Choice',req:1,single:1,def:it.mg?0:null,opts:it.mods}];
   return [];
 }
-function itemSheet(it){
-  const c=cur();const G=sheetGroups(it);
+// edit = index of a check line: tapping a line on the check opens its sheet with its choices filled in (like the register)
+function itemSheet(it,edit){
+  const c=cur();const G=sheetGroups(it);const L=edit!=null?c.items[edit]:null;
   const st={sel:{},pre:null,pfx:[],seat:0,ful:c.togo?'To Go':'For Here',tn:true,lbd:false,disc:0,q:1,user:''};
-  G.forEach(g=>st.sel[g.id]=new Set(g.def!=null?[g.def]:[]));
+  G.forEach(g=>st.sel[g.id]=new Set(g.def!=null&&!L?[g.def]:[]));
+  if(L){Object.assign(st,{seat:L.seat||0,ful:L.ful||st.ful,tn:!L.noTN,lbd:!!L.lbd,disc:L.disc||0,q:L.q||1,user:L.user||''});
+    const pre=PREFIX.map(x=>x[0]);
+    (L.mod||'').split(' · ').filter(Boolean).forEach(t=>{
+      const g=G.find(g=>!g.prefix&&g.opts.some(o=>mN(o)===t))||G.find(g=>g.opts.some(o=>mN(o)===t));
+      if(g){st.sel[g.id].add(g.opts.findIndex(o=>mN(o)===t));return}
+      const pf=pre.find(x=>t.startsWith(x+' '));const pg=G.find(g=>g.prefix);
+      if(pf&&pg){const o=pg.opts.find(o=>mN(o)===t.slice(pf.length+1));st.pfx.push({t,p:o&&!/^(No|Light|Allergy)$/.test(pf)?mP(o):0})}})}
   const chk=(k,on,l,r)=>`<label class="ck"><span>${l}</span><span>${r}</span><input type="checkbox" data-k="${k}" ${on?'checked':''}></label>`;
   const calc=()=>{let base=it.p||0,extra=0;const parts=[];
     G.forEach(g=>[...st.sel[g.id]].forEach(i=>{const o=g.opts[i];if(g.abs)base=mP(o);else extra+=mP(o);parts.push(mN(o))}));
@@ -815,7 +827,9 @@ function itemSheet(it){
     else if(d.k){if(d.k==='tn')st.tn=b.checked;else if(d.k==='lbd')st.lbd=b.checked;else{const v=+d.k.slice(1);st.disc=st.disc===v?0:v}}
     else if(b.id==='qm'){if(st.q>1)st.q--}else if(b.id==='qp')st.q++;
     else if(b.id==='ix'){$('box').onclick=null;return close()}
-    else if(b.id==='idone'){if(missing().length)return;$('box').onclick=null;close();const {price,parts}=calc();const dflt=c.togo?'To Go':'For Here';return add(it.n,price,{mod:parts.join(' · '),q:st.q,seat:st.seat,ful:st.ful===dflt?'':st.ful,user:st.user,disc:st.disc,lbd:st.lbd,noTN:!st.tn,note:it.cid==='fajitas'?'':(it.why||'')})}
+    else if(b.id==='idone'){if(missing().length)return;$('box').onclick=null;close();const {price,parts}=calc();const dflt=c.togo?'To Go':'For Here';const v={mod:parts.join(' · '),q:st.q,seat:st.seat,ful:st.ful===dflt?'':st.ful,user:st.user,disc:st.disc,lbd:st.lbd,noTN:!st.tn,note:it.cid==='fajitas'?'':(it.why||'')};
+      if(L){Object.assign(L,v,{p:price,note:L.note||v.note});sel=-1;toast('Updated '+it.n);return render()}
+      return add(it.n,price,v)}
     else return;
     const y=$('box').querySelector('.isb').scrollTop;draw();$('box').querySelector('.isb').scrollTop=y;
   };
@@ -990,8 +1004,8 @@ document.body.addEventListener('click',e=>{
   if(d.ppa){const a=d.ppa;if(a==='prev'&&pp.i)pp.i--;else if(a==='next'&&pp.i<MPG.length-1)pp.i++;else if(a==='in')pp.z=Math.min(pp.z+.25,pp.photo?3:2);else if(a==='out')pp.z=Math.max(pp.z-.25,.75);else if(a==='photo'){pp.photo=!pp.photo;pp.z=1}render();if(a==='prev'||a==='next'){document.querySelector('.ppch .on')?.scrollIntoView({inline:'center',block:'nearest'})}return}
   if(d.key!=null){if(d.key==='C')keyAmt='';else if(d.key==='⌫')keyAmt=keyAmt.slice(0,-1);else if(keyAmt.length<7)keyAmt+=d.key;return render()}
   if(d.ldel!=null)return delLine(+d.ldel);
-  if(d.line!=null){sel=sel===+d.line?-1:+d.line;return render()}
-  if(d.la){const c=cur(),l=c.items[sel];if(!l)return;if(d.la==='note')return form('Item note',[['un','e.g. no cheese on top',l.user]],v=>{l.user=v.un.trim();render()});if(d.la==='plus')l.q++;else if(d.la==='minus'&&l.q>1)l.q--;else if(d.la==='comp')l.comp=!l.comp;else{c.items.splice(sel,1);sel=-1}render();return checkDrill()}
+  if(d.line!=null){const i=+d.line,l=cur().items[i],it=l&&ALL.find(x=>x.n===l.n.replace(/ \(price \d\)$/,''));if(it&&sheetGroups(it).length&&it.cid!=='bar'){sel=i;render();return itemSheet(it,i)}sel=sel===i?-1:i;return render()}
+  if(d.la){const c=cur(),l=c.items[sel];if(!l)return;if(d.la==='note')return form('Item note',[['un','e.g. no cheese on top',l.user]],v=>{l.user=v.un.trim();render()});if(d.la==='plus')l.q++;else if(d.la==='minus'&&l.q>1)l.q--;else if(d.la==='comp')l.comp=!l.comp;else{c.items.splice(sel,1);sel=-1}render()}
   if(d.table){
     const t=d.table,c=tableCheck(t);
     if(fl&&fl.pickFor){const cb=fl.pickFor;fl=null;cb(t);return render()}
