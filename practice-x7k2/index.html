@@ -150,6 +150,15 @@ aside h2{margin:0;font-size:22px;font-weight:600}
 .big{font-size:30px;font-weight:700}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px}
 .keys button{min-height:60px;border-radius:10px;background:var(--tile);font-size:22px}
+.glow{outline:3px solid #1a73e8!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(26,115,232,.28)!important;animation:gpulse 1.1s ease-in-out infinite;position:relative;z-index:2}
+@keyframes gpulse{50%{box-shadow:0 0 0 12px rgba(26,115,232,.08)!important}}
+.gbar{position:fixed;left:8px;right:8px;bottom:16px;pointer-events:none;z-index:20;background:#1a73e8;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px}
+.gbar .gk{background:#fff3;border-radius:999px;padding:2px 8px;font-size:13px;white-space:nowrap}.gbar .gt{flex:1}.gbar button{color:#fff;font-size:18px;padding:0 4px;background:none;pointer-events:auto}
+@media(max-width:600px){.gbar{bottom:calc(72px + env(safe-area-inset-bottom))}}
+.gbar .gask,.gsteps .gask{background:#f2c84b;color:#111;border-radius:6px;padding:0 5px;font-weight:600}
+.gbtns{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.gbtns button{background:var(--tile);border-radius:999px;padding:8px 16px;min-height:38px;font-weight:600}.gbtns button.pri{background:#1a73e8;color:#fff}.gbtns span{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.gsteps{margin:10px 0;padding-left:22px;line-height:1.5}.gsteps li{margin:4px 0}.gsteps li.inf{color:var(--mute)}.gwarn{background:#fff4d6;border-radius:10px;padding:8px 10px;font-size:14px}
+.gpath{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}.gpath span{background:var(--tile);border-radius:8px;padding:3px 8px}.gpath b{background:#1a73e8;color:#fff;border-radius:8px;padding:3px 8px}
 .toast.stick{cursor:pointer;border-radius:16px;padding:14px 18px 10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.toast.ok{background:#1f6f2b}.toast.bad{background:#b3261e}.toast.hint{background:#111}.toast small{display:block;font-size:12px;opacity:.7;margin-top:4px;font-weight:400}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:999px;z-index:10;font-weight:500;max-width:92vw;text-align:center}
 .toast[hidden]{display:none}
@@ -447,7 +456,7 @@ function keypadView(){
 }
 function searchView(){
   const hits=q?ALL.filter(i=>i.n.toLowerCase().includes(q.toLowerCase())).slice(0,48):[];
-  return `<div class="srch"><input id="sq" class="input" value="${esc(q)}" placeholder="Search items" autocomplete="off"></div><div class="grid" style="margin-top:12px">${hits.map(i=>i.two?`<button class="t" data-two="${esc(i.n)}">${esc(i.n)}<small>${esc(i.cat)} · 2 Prices</small></button>`:`<button class="t" data-item="${esc(i.n)}">${esc(i.n)}<small>${esc(i.cat)}${i.p!=null?' · '+money(i.p):''}</small></button>`).join('')}</div>${q&&!hits.length?'<p class="blank">No items match.</p>':''}`;
+  return `<div class="srch"><input id="sq" class="input" value="${esc(q)}" placeholder="Search, or type the whole order" autocomplete="off"></div>${q.trim().split(/\s+/).length>1||q.length>3?`<div class="gbtns"><button data-act="gsteps">Steps</button><button data-act="gguide" class="pri">Guide me</button><span>for "${esc(q)}"</span></div>`:''}<div class="grid" style="margin-top:12px">${hits.map(i=>i.two?`<button class="t" data-where="${esc(i.n)}">${esc(i.n)}<small>${esc(i.cat)} · 2 Prices</small></button>`:`<button class="t" data-where="${esc(i.n)}">${esc(i.n)}<small>${esc(i.cat)}${i.p!=null?' · '+money(i.p):''}</small></button>`).join('')}</div>${q&&!hits.length?'<p class="blank">No items match.</p>':''}`;
 }
 const PHF={D1:[.13,.40],D2:[.40,.40],D3:[.40,.57],D4:[.12,.57],D5:[.80,.55],D6:[.80,.42],D7:[.80,.29],D8:[.80,.16],D9:[1.22,.17],D10:[1.22,.30],D11:[1.22,.42],D12:[1.22,.55],D15:[1.42,.23],D14:[1.42,.36],D13:[1.42,.49],T1:[2.08,.17],T2:[2.08,.29],T3:[2.08,.41],T4:[2.08,.53],T5:[2.08,.65]};
 for(let i=1;i<=10;i++)PHF['B'+i]=[.12+(i-1)*.19,.86];
@@ -577,7 +586,7 @@ function parseChunk(ws){
     if(!m)continue;
     const generic=e.t.filter(t=>!MODW[t]).length&&!e.t.some((t,ix)=>!MODW[t]&&toks.some(x=>teq(x,t)));
     if(generic&&toks.some(x=>!MODW[x]))continue;
-    const sc=m*2-(e.t.length-m)*.7-(toks.length-m)*.25-(/lunch/i.test(e.i.n)&&!toks.includes('lunch')?.3:0)-(/^kid/i.test(e.i.n)&&!toks.includes('kid')?.8:0)-(e.i.cid==='bar'&&!toks.some(x=>/margarita|beer|drink|shot|tequila|vodka|rum|whiskey/.test(x))?.2:0);
+    const sc=m*2-(e.t.length-m)*.7-(toks.length-m)*.25-(/lunch/i.test(e.i.n)&&!toks.includes('lunch')?.3:0)-(/^kid/i.test(e.i.n)&&!toks.includes('kid')?.8:0)-(e.i.cid==='alacarte'&&!toks.some(x=>/^(carte|itself|alone|plain)$/.test(x))?(/^chimi /i.test(e.i.n)?4:/taco|tamale|relleno|enchilada|burrito/i.test(e.i.n)?0:.9):0)-(e.i.cid==='bar'&&!toks.some(x=>/margarita|beer|drink|shot|tequila|vodka|rum|whiskey/.test(x))?.2:0);
     if(sc>bs){bs=sc;best={e,used}}}
   if(!best||bs<1)return {q,raw,miss:1,mods};
   const it=best.e.i,itT=new Set(best.e.t);
@@ -601,7 +610,8 @@ function micDialog(){
   dialog(`<h3>Say the order</h3><p class="sub">${SR?'Read the order back in your own voice, like "one fajita chicken, flour, no onion, and two cheese dip". Tap Done when you finish.':'This browser can\'t hear you. Type the order instead (Safari on iPhone and Chrome on Android can hear).'}</p>
   <div class="vwave ${SR?'on':''}" id="vwave"><i></i><i></i><i></i><i></i><i></i><span id="vstat">${SR?'Listening…':''}</span></div>
   <textarea id="vtxt" class="input" rows="4" placeholder="What you said shows up here. You can fix it by typing."></textarea>
-  <div class="r2"><button id="vx">Cancel</button><button class="pri" id="vgo">Done</button></div>`,b=>{
+  <div class="r2"><button id="vx">Cancel</button><button id="vst">Steps</button><button class="pri" id="vgo">Done</button></div>`,b=>{
+    b.querySelector('#vst').onclick=()=>{stopRec();const t=$('vtxt').value.trim();if(!t)return toast('Nothing heard yet');showSteps(t)};
     b.querySelector('#vx').onclick=()=>{stopRec();close()};
     b.querySelector('#vgo').onclick=()=>{stopRec();const t=$('vtxt').value.trim();if(!t)return toast('Nothing heard yet');padFromText(t)};
     b.querySelector('#vtxt').oninput=e=>{vtext=e.target.value;vint=''};
@@ -853,6 +863,8 @@ function pickTable(msg,cb){tab='floor';fl={pickFor:cb,msg};render()}
 function act(a){
   const c=cur();
   switch(a){
+  case 'gsteps':return showSteps(q);
+  case 'gguide':return startGuide(q);
   case 'openfood':case 'openliq':{const k=a==='openfood'?'Open Food':'Open Liquor';return form(k,[['nm','Name',k],['pr','Price','','decimal']],v=>add(v.nm||k,parseFloat(v.pr)||0))}
   case 'togo':c.togo=!c.togo;toast(c.togo?'Check set to To Go':'Check set to For Here');return render();
   case 'grat':c.grat=!c.grat;toast(c.grat?'Auto-gratuity on (18% is a guess)':'Auto-gratuity off');return render();
@@ -997,6 +1009,122 @@ function renderDrill(){
    :`${S.voice&&!d.show?`<span>🔊 Listen to the guest</span>`:`Ring in: <span>${d.want.map(w=>(w.q>1?w.q+'× ':'')+esc(w.n)).join(' · ')}</span>${S.voice&&d.say?`<em class="dsay">“${esc(d.say)}”</em>`:''}`}<span class="sp"></span>${S.voice?`<button id="dSay">Repeat</button><button id="dShow">${d.show?'Hide order':'Show order'}</button>`:''}<button id="dVoice" class="${S.voice?'on':''}">${S.voice?'Voice on':'Guest voice'}</button><button id="dHint" class="${d.hint?'on':''}">${d.hint?'Hide hint':'Hint'}</button>${d.hint?`<div class="hint">${d.want.map(w=>{const i=ALL.find(x=>x.n===w.n),have=cur().items.filter(l=>l.n===w.n).reduce((a,l)=>a+l.q,0);return `<button data-go="${esc(w.n)}" class="${have>=w.q?'got':''}"><b>${have>=w.q?'✓ ':''}${w.q>1?w.q+'× ':''}${esc(w.n)}</b><small>${esc(i.cat)}${have&&have<w.q?' · '+have+' of '+w.q+' rung':''}</small><i>Show me ›</i></button>`}).join('')}</div>`:''}`;
 }
 
+/* ---------- Steps & Guide me (Takashi, Dec 26): type what the guest wants, see the taps that ring it in ---------- */
+const GING=[['pico de gallo','Pico De Gallo'],['sour cream','Sour Cream'],['sourcream','Sour Cream'],['cheese sauce','Cheese Sauce'],['cheese dip','Cheese Sauce'],['queso','Cheese Sauce'],
+  ['bell peppers','Bell Pepper'],['bell pepper','Bell Pepper'],['peppers','Bell Pepper'],['guacamole','Guacamole'],['guac','Guacamole'],['pico','Pico De Gallo'],['lettuce','Lettuce'],
+  ['onions','Onion'],['onion','Onion'],['rice','Rice'],['beans','Beans'],['bean','Beans'],['jalapenos','Jalapenos'],['jalapeno','Jalapenos'],['veggies','Veggies'],['vegetables','Veggies'],
+  ['burrito sauce','Burrito Sauce'],['extra meat','Extra Meat']];
+// leading words set the change for what follows; trailing ones (*) apply to what came just before ("sour cream on the side", "rice and beans inside")
+const GKW=[['hold the','No'],['easy on the','Light'],['easy on','Light'],['a little','Light'],['allergic to','Allergy'],['instead of','Sub'],['on the side','Side*'],['side of','Side'],['on side','Side*'],['on it','Add*'],['on top','Add*'],['inside','Add*'],
+  ['no','No'],['without','No'],['hold','No'],['minus','No'],['extra','Extra'],['more','Extra'],['double','Extra'],['light','Light'],['allergy','Allergy'],['allergic','Allergy'],['sub','Sub'],['substitute','Sub'],['swap','Sub'],['add','Add'],['with','Add'],['put','Add']];
+const gnorm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9,.;&\s]/g,' ').replace(/\s+/g,' ').trim();
+function gScan(c){const toks=[];let s=' '+c+' ';
+  const grab=(list,kind)=>{for(const [k,v] of list){const re=new RegExp('(?<= )'+k.replace(/ /g,' ')+'(?= )','g');let m;while((m=re.exec(s))){toks.push({pos:m.index,len:k.length,kind,v,k});s=s.slice(0,m.index)+'#'.repeat(k.length)+s.slice(m.index+k.length);re.lastIndex=0}}};
+  grab(GING,'ing');grab(GKW,'kw');return toks.sort((a,b)=>a.pos-b.pos)}
+function guideParse(text){
+  const t=gnorm(text);const cl=t.split(/\s*(?:[,.;]|\band\b|\balso\b|\bplus\b|\bor\b)\s*/).filter(Boolean).map(c=>({c,toks:gScan(c)}));
+  // pass 1: prefixes inside each clause
+  // a leading word covers the next ingredient; more ingredients in a row wait for a trailing word, else share it
+  cl.forEach(x=>{let cur=null,lead=null;const pend=[];x.trail=null;
+    for(const k of x.toks){if(k.kind==='kw'){if(k.v.endsWith('*')){const p=k.v.slice(0,-1);pend.splice(0).forEach(i=>i.p=p);x.trail=p;lead=null}else{cur=k.v;pend.length=0}}
+      else{if(cur){k.p=cur;lead=cur;cur=null}else pend.push(k)}}
+    if(lead)pend.forEach(i=>i.p=lead);
+    x.lastP=[...x.toks].reverse().find(k=>k.kind==='ing'&&k.p)?.p||null});
+  // pass 2: "rice, beans inside" takes the next clause's trailing word; "no lettuce, onions" keeps the last one
+  cl.forEach((x,i)=>{const un=x.toks.filter(k=>k.kind==='ing'&&!k.p);if(!un.length)return;
+    const nx=cl[i+1];const pv=cl[i-1];
+    if(nx&&nx.trail&&nx.toks[0]?.kind==='ing')un.forEach(k=>k.p=nx.trail);
+    else if(pv&&pv.lastP&&!x.toks.some(k=>k.kind==='kw')&&x.c.split(' ').every(w=>STOP.has(w)||gScan(w).length||/^(the|some)$/.test(w)))un.forEach(k=>k.p=pv.lastP)});
+  const items=[];
+  for(const x of cl){
+    const mods=x.toks.filter(k=>k.kind==='ing'&&k.p).map(k=>k.p==='Add'&&/^(Rice|Beans)$/.test(k.v)?'Add '+k.v:k.p+' '+k.v);
+    let rest=' '+x.c+' ';x.toks.filter(k=>k.kind==='kw'||k.p).forEach(k=>{rest=rest.replace(new RegExp(' '+k.k+' '),' ')});rest=rest.trim();
+    const meaningful=rest.split(' ').filter(w=>w&&!STOP.has(w)&&NUMW[w]==null&&!/^(flour|flower|corn|tortillas?|crunchy|soft|hard|crispy|shredded|ground|grilled|fajita|chicken|steak|beef|shrimp|mix|mixed|chorizo|asada|pastor|side|the|please|it)$/.test(w));
+    const p=meaningful.length?parseOrder(rest)[0]:null;
+    if(p&&p.n)items.push({dish:rest,mods,words:x.c,q:p.q||1,n:p.n});
+    else if(items.length){const it=items[items.length-1];it.mods.push(...mods);it.words+=' '+x.c}}
+  return items}
+function gOptPick(g,words,dish){
+  const W=words.split(' ').map(stem).filter(w=>w&&!STOP.has(w));const D=new Set(dish.split(/\s+/).map(stem));
+  const sc=g.opts.map((o,i)=>{const ow=mN(o).split(/\s+/).map(stem).filter(w=>!D.has(w));return {i,m:ow.filter(w=>W.some(x=>teq(x,w))).length,n:ow.length}}).filter(x=>x.m);
+  if(!sc.length)return [];const top=Math.max(...sc.map(x=>x.m));let best=sc.filter(x=>x.m===top);
+  const full=best.filter(x=>x.m===x.n);if(full.length===1)best=full;return best.map(x=>x.i)}
+function guidePlan(text,onlyGo){
+  const P=guideParse(text).filter(x=>x.n);if(!P.length)return null;
+  const steps=[],warn=[];const ph=HH.matches;
+  steps.push({t:'Open the Menu',sel:ph?'nav [data-v=menu],[data-ctab=menu]':'nav [data-v=menu]',skip:1});
+  for(const x of P){const it=ALL.find(i=>i.n===x.n)||ALL.find(i=>i.n===x.n.replace(/ \(price \d\)$/,''));if(!it)continue;
+    const c=byId[it.cid];
+    steps.push({t:`Tap the <b>${esc(c?.name||it.cat||'')}</b> tab`,sel:`[data-cat="${it.cid}"]`,skip:1,back:1});
+    if(it.grp)steps.push({t:`Tap <b>${esc(it.grp)}</b>`,sel:`[data-group="${CSS.escape(it.grp)}"]`,skip:1});
+    const two=/ \(price \d\)$/.test(x.n)||ALL.some(i=>i.n===it.n+' (price 1)');
+    steps.push({t:`Tap <b>${esc(it.n.replace(/ \(price \d\)$/,''))}</b>${x.q>1&&!sheetGroups(it).length?` (${x.q} times, once for each)`:''}`,sel:two?`[data-two="${CSS.escape(it.n.replace(/ \(price \d\)$/,''))}"]`:`[data-item="${CSS.escape(it.n)}"]`});
+    if(onlyGo)break;
+    for(let k=1;k<x.q&&!sheetGroups(it).length;k++)steps.push({t:`Tap <b>${esc(it.n)}</b> again`,sel:`[data-item="${CSS.escape(it.n)}"]`});
+    const G=sheetGroups(it);
+    if(!G.length){if(x.mods.length)warn.push(`${it.n} has no options screen. Put "${x.mods.join(', ')}" in the item note: tap it on the check, then Note.`);continue}
+    if(DIRECT.has(it.n)){steps.push({t:`It goes straight onto the check. Now open the <b>Check</b>${ph?' tab':''}`,sel:'[data-ctab=check]',skip:1,info:!ph});
+      steps.push({t:`Tap the <b>${esc(it.n)}</b> line on the check`,find:()=>[...document.querySelectorAll('.ln')].filter(e=>e.textContent.includes(it.n)&&gVis(e)).slice(-1)})}
+    for(const g of G){
+      if(g.prefix){for(const m of x.mods){const sp=m.indexOf(' ');const pre=m.slice(0,sp),ing=m.slice(sp+1);
+          let oi=g.opts.findIndex(o=>mN(o)===ing);if(m==='Add Rice'&&g.opts.some(o=>mN(o)==='Add Rice')&&oi<0)oi=g.opts.findIndex(o=>mN(o)==='Add Rice');
+          if(oi<0){warn.push(`"${m}" isn't a button in ${g.name}. Put it in the item Note.`);continue}
+          steps.push({t:`${esc(g.name)}: tap <b>${pre}</b>`,sel:`[data-pre="${pre}"]`});
+          steps.push({t:`…then <b>${esc(mN(g.opts[oi]))}</b>`,sel:`[data-g="${g.id}"][data-i="${oi}"]`})}
+        continue}
+      if(g.id==='fm')continue;
+      let pick=gOptPick(g,x.words,it.n);
+      if(g.id==='tor'){pick=/\bflour|flower\b/.test(x.words)?[g.opts.findIndex(o=>mN(o)==='Flour Tortilla')]:/\bcorn\b/.test(x.words)?[g.opts.findIndex(o=>mN(o)==='Corn Tortilla')]:[];
+        if(!pick.length){if(g.def!=null){steps.push({t:`Tortilla: <b>${esc(mN(g.opts[g.def]))}</b> is already picked. Ask the guest: corn or flour?`,info:1});continue}}
+        else if(g.def!=null&&pick[0]===g.def){steps.push({t:`Tortilla: <b>${esc(mN(g.opts[g.def]))}</b> is already picked`,info:1});continue}}
+      if(g.id==='var'&&!pick.length&&it.n==='Pollo Loco'&&!/\bsteak\b/.test(x.words))pick=[0];
+      if(g.id==='cs'){pick=/\b(crunchy|hard|crispy)\b/.test(x.words)?[0]:/\bsoft\b/.test(x.words)?[1]:[]}
+      if(pick.length===1)steps.push({t:`${esc(g.name)}: tap <b>${esc(mN(g.opts[pick[0]]))}</b>`,sel:`[data-g="${g.id}"][data-i="${pick[0]}"]`});
+      else if(g.req){const c2=pick.length?pick:g.opts.map((_,i)=>i);steps.push({t:`<span class="gask">Ask the guest</span> ${esc(g.name)}: ${c2.map(i=>esc(mN(g.opts[i]))).join(' / ')}`,sel:c2.map(i=>`[data-g="${g.id}"][data-i="${i}"]`).join(',')})}}
+    if(x.q>1)for(let k=1;k<x.q;k++)steps.push({t:`Tap <b>+</b> (quantity ${k+1})`,sel:'#qp'});
+    if(DIRECT.has(it.n)&&!x.mods.length&&!G.some(g=>g.req)){steps.splice(steps.length-2,2);continue}
+    steps.push({t:'Tap <b>Done</b>',sel:'#idone'})}
+  return {steps,warn,items:P}}
+function showSteps(text){
+  const pl=guidePlan(text);if(!pl)return toast('I couldn\'t find a dish in that. Try the name on the menu, like "chicken chimichanga no lettuce".');
+  dialog(`<h3>Steps</h3><p class="sub">${esc(text)}</p><ol class="gsteps">${pl.steps.slice(1).map(s=>`<li class="${s.info?'inf':''}">${s.t}</li>`).join('')}</ol>${pl.warn.map(w=>`<p class="gwarn">${esc(w)}</p>`).join('')}
+  <div class="r2"><button id="gx">Close</button><button class="pri" id="gg">Guide me</button></div>`,b=>{b.querySelector('#gx').onclick=close;b.querySelector('#gg').onclick=()=>{close();startGuide(pl)}})}
+let GD=null;
+const gVis=e=>{if(!e||!e.getClientRects().length||getComputedStyle(e).visibility==='hidden')return false;
+  // covered by a sheet or dialog? then it can't be tapped yet
+  const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(y<0||y>innerHeight||x<0||x>innerWidth)return true;
+  if(e.closest('#dlg,#csheet'))return true;const t=document.elementFromPoint(x,y);return !t||e.contains(t)||t.contains(e)};
+function gEls(st){if(!st)return [];const root=$('dlg').hidden?document:$('dlg');let a=st.find?st.find():st.sel?[...root.querySelectorAll(st.sel)]:[];return a.filter(gVis)}
+function startGuide(pl){
+  if(typeof pl==='string')pl=guidePlan(pl);if(!pl)return toast('I couldn\'t find a dish in that.');
+  top.search=false;q='';tab='menu';cat=null;group=null;if(HH.matches)ctab='menu';render();
+  GD={steps:pl.steps,i:0,last:null};document.body.classList.add('guiding');
+  if(!$('gbar')){const g=document.createElement('div');g.id='gbar';g.className='gbar';document.body.append(g);g.addEventListener('click',e=>{if(e.target.closest('#gstop'))endGuide()})}
+  clearInterval(GD.iv);GD.iv=setInterval(gTick,350);gTick()}
+function endGuide(done){if(GD)clearInterval(GD.iv);GD=null;document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'));$('gbar')?.remove();document.body.classList.remove('guiding');if(done)toast('That\'s the whole order. Nice!')}
+function gTick(){if(!GD)return;const S2=GD.steps;
+  while(S2[GD.i]&&S2[GD.i].info)GD.i++;
+  // jump past navigation you already did (or don't need)
+  for(let j=S2.length-1;j>GD.i;j--){if(S2.slice(GD.i,j).every(s=>s.skip||s.info)&&gEls(S2[j]).length){GD.i=j;break}}
+  const st=S2[GD.i];if(!st)return endGuide(true);
+  let els=gEls(st);
+  // a tab you need isn't on screen: point at the way back
+  let pre='';if(!els.length&&(cat||group)&&(st.back||HH.matches)){els=gEls({sel:HH.matches?'#cgrab':'#hm,#back'});if(els.length)pre=HH.matches?'First close this menu: tap the dark area above it. ':'First go back to the main menu. '}
+  document.querySelectorAll('.glow').forEach(e=>{if(!els.includes(e))e.classList.remove('glow')});els.forEach(e=>e.classList.add('glow'));
+  if(els[0]&&GD.last!==els[0]){GD.last=els[0];els[0].scrollIntoView({block:'nearest',behavior:'smooth'})}
+  const n=S2.filter(s=>!s.info).length,k=S2.slice(0,GD.i+1).filter(s=>!s.info).length;
+  $('gbar').innerHTML=`<span class="gk">${k}/${n}</span><span class="gt">${pre}${st.t}</span><button id="gstop" aria-label="Stop guide">✕</button>`}
+document.addEventListener('click',e=>{if(!GD||e.target.closest('#gbar'))return;const st=GD.steps[GD.i];if(gEls(st).some(x=>x.contains(e.target))){GD.i++;GD.last=null}setTimeout(gTick,40)},true);
+// search results: tapping one tells you where it lives (Takashi, Dec 26)
+function whereCard(n){const it=ALL.find(i=>i.n===n);if(!it)return;const c=byId[it.cid];const two=ALL.some(i=>i.n===n+' (price 1)');
+  dialog(`<h3>${esc(n)}</h3><p class="sub">${it.p!=null?money(it.p)+' · ':''}Where it is on the register:</p>
+  <div class="gpath"><span>Menu</span>›<span>${esc(c?.name||'')}</span>${it.grp?`›<span>${esc(it.grp)}</span>`:''}›<b>${esc(n)}</b></div>
+  ${sheetGroups(it).length?`<p class="sub" style="margin-top:8px">Then it opens: ${sheetGroups(it).map(g=>esc(g.name)).join(', ')}.</p>`:DIRECT.has(n)?'<p class="sub" style="margin-top:8px">It goes straight onto the check. Tap it there for its mods.</p>':''}
+  <div class="r2"><button id="wx">Close</button><button id="wr">Ring it in</button><button class="pri" id="wg">Guide me there</button></div>`,b=>{
+    b.querySelector('#wx').onclick=close;
+    b.querySelector('#wr').onclick=()=>{close();top.search=false;render();if(two)return document.querySelector(`[data-two="${CSS.escape(n)}"]`)?.click();addItem(n)};
+    b.querySelector('#wg').onclick=()=>{close();startGuide(guidePlan(n,true)||{steps:[]})}})}
+
 /* ---------- events ---------- */
 document.body.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -1006,6 +1134,7 @@ document.body.addEventListener('click',e=>{
   if(d.group){group=d.group;return render()}
   if(d.go){const i=ALL.find(x=>x.n===d.go);if(!i)return;tab='menu';fl=null;cat=byId[i.cid];group=i.grp||null;top.search=false;top.kp=false;if(HH.matches)ctab='menu';hl=i.n;render();const t=document.querySelector('.t.hl');t?.scrollIntoView({block:'center',behavior:'smooth'});return}
   if(d.item!=null){if(hl===d.item)hl=null;b.classList.add('tap');return addItem(d.item)}
+  if(d.where)return whereCard(d.where);
   if(d.two)return dialog(`<h3>${esc(d.two)}</h3><p class="sub">This item has 2 prices on the register. The amounts weren't in the photo.</p><div class="r2"><button data-pp="1">Price 1</button><button data-pp="2">Price 2</button></div>`,bx=>bx.querySelectorAll('[data-pp]').forEach(x=>x.onclick=()=>{close();add(d.two+' (price '+x.dataset.pp+')',0,{note:'price not photographed'})}));
   if(d.act)return act(d.act);
   if(d.ca)return checkAction(d.ca);
