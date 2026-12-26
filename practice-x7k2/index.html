@@ -763,7 +763,9 @@ const PREFIX=[['Add','pg'],['Extra','pg'],['Side','pt'],['Sub','pt'],['Light','p
 // Register order seen on the Pollo Loco screen (photo Dec 26): Variations, Chimi Mods, Tortilla Choice.
 // Rings straight onto the check on the real register; its mods open when you tap it on the check (Takashi, Dec 26)
 const DIRECT=new Set(['Arroz Con Pollo Lunch']);
-const hasCM=it=>MODOK.has(it.n)||DIRECT.has(it.n)||(it.cid==='lunchfav'&&!/^After 3pm/.test(it.n));// every Lunch Favorite opens its options (Takashi, Dec 26)
+// Food dishes open their options with Chimi Mods, as on the register (Takashi, Dec 26). Dips, à la carte and kids still ring straight in.
+const CMCID=new Set(['house','quesa','tacos','burritos','veg','lunchfav','lunchspec','mariscos']);
+const hasCM=it=>MODOK.has(it.n)||DIRECT.has(it.n)||(CMCID.has(it.cid)&&!/^After 3pm/.test(it.n));
 const VARS={'Pollo Loco':[['Chicken Pollo Loco',14],['Steak Pollo Loco',15]]};
 function sheetGroups(it){
   if(it.cid==='fajitas')return FAJ_GROUPS(it);
