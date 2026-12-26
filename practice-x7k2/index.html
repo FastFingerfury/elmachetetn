@@ -769,7 +769,11 @@ const hasCM=it=>MODOK.has(it.n)||DIRECT.has(it.n)||(CMCID.has(it.cid)&&!/^After 
 const VARS={'Pollo Loco':[['Chicken Pollo Loco',14],['Steak Pollo Loco',15]],
   // photo Dec 26; "Asada with Chorizo ..." was cut off on the screen, so the end of that name is a guess
   'Chimichangas':[['Ground Beef Chimichanga',13],['Shredded Chicken Chimichanga',13],['Fajita Chicken Chimichanga',14],['Fajita Steak Chimichanga',14],['Grilled Chicken Chimichanga',14],['Asada with Chorizo Chimichanga',16],['Fajita Shrimp Chimichanga',17],['Steak Chimichanga',14]]};
+// Item-specific option groups seen on the register. Beef Taco a La Carte: photo Dec 26. The shredded chicken taco is assumed to match.
+const OPTG={'Beef Taco a La Carte':[{id:'cs',name:'Crunchy or Soft Option',req:1,single:1,opts:['Crunchy','Soft']}]};
+OPTG['Shrd Chicken Taco a La Carte']=OPTG['Beef Taco a La Carte'];
 function sheetGroups(it){
+  if(OPTG[it.n])return OPTG[it.n];
   if(it.cid==='fajitas')return FAJ_GROUPS(it);
   if(it.cid==='tacos'&&/^Tacos /.test(it.n))return FAJ_GROUPS(it).filter(g=>g.id==='tor'||g.id==='cm');
   if(it.n==='Fajita Shrimp Quesadilla')return FAJ_GROUPS(it).filter(g=>g.id==='cm'||g.id==='ap');
