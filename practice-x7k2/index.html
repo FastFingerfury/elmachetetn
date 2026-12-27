@@ -156,7 +156,7 @@ aside h2{margin:0;font-size:22px;font-weight:600}
 .gbar .gk{background:#fff3;border-radius:999px;padding:2px 8px;font-size:13px;white-space:nowrap}.gbar .gt{flex:1}.gbar button{color:#fff;font-size:18px;padding:0 4px;background:none;pointer-events:auto}
 @media(max-width:600px){.gbar{bottom:calc(72px + env(safe-area-inset-bottom))}}
 .gbar .gask,.gsteps .gask{background:#f2c84b;color:#111;border-radius:6px;padding:0 5px;font-weight:600}
-.ocam{margin:10px 0}.ocst{background:var(--tile);border-radius:10px;padding:8px 10px;margin:8px 0}.r3{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:8px;margin-top:12px}.r3 button{min-height:48px;border-radius:10px;background:var(--tile);font-weight:600}.r3 .pri{background:var(--goBg);color:var(--goInk)}
+.ocam{margin:10px 0}.aist{margin:2px 0 6px}.aist a{color:var(--ink);font-weight:600}.ocst{background:var(--tile);border-radius:10px;padding:8px 10px;margin:8px 0}.r3{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:8px;margin-top:12px}.r3 button{min-height:48px;border-radius:10px;background:var(--tile);font-weight:600}.r3 .pri{background:var(--goBg);color:var(--goInk)}
 .padlink{display:block;width:100%;text-align:left;margin-top:10px;background:var(--tile);border-radius:12px;padding:12px 14px;font-weight:600}
 .gbtns{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.gbtns button{background:var(--tile);border-radius:999px;padding:8px 16px;min-height:38px;font-weight:600}.gbtns button.pri{background:#1a73e8;color:#fff}.gbtns span{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .gsteps{margin:10px 0;line-height:1.45;max-height:52vh;overflow:auto}.gst{display:flex;gap:8px;margin:5px 0}.gst span:first-child{min-width:22px;text-align:right;color:var(--mute)}.gst.inf{color:var(--mute)}.ghd{font-weight:700;margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--line)}.ghd:first-child{border:0;margin-top:0;padding-top:0}.gwarn{background:#fff4d6;border-radius:10px;padding:8px 10px;font-size:14px}
@@ -1030,10 +1030,11 @@ const SHORT={chx:'chicken',chk:'chicken',ckn:'chicken',chkn:'chicken',stk:'steak
   nl:'no lettuce',np:'no pico',nsc:'no sour cream',nr:'no rice',nb:'no beans',non:'no onions',sc:'sour cream',ots:'on the side',os:'on the side',xtra:'extra',flr:'flour',crn:'corn',
   faj:'fajitas',fj:'fajitas',quesa:'quesadilla',qdilla:'quesadilla',qsd:'quesadilla',enchi:'enchilada',ench:'enchilada',burr:'burrito',pl:'pollo loco',cd:'cheese dip',acp:'arroz con pollo',cp:'chori pollo',
   jal:'jalapenos',jals:'jalapenos',japs:'jalapenos',bns:'beans',rc:'rice',let:'lettuce',ccs:'cheese sauce',cs:'cheese sauce',tx:'texas',alc:'a la carte',ala:'a la carte',bt:'beef taco',kq:'kids cheese quesadilla',
-  flor:'flour',flwr:'flour',sm:'small',lg:'large',crnchy:'crunchy',sft:'soft',guac:'guac',chimi:'chimi',chimis:'chimis',mx:'mix',veg:'veggies',grl:'grilled',grld:'grilled'};
+  flor:'flour',flwr:'flour',burito:'burrito',buritto:'burrito',burritto:'burrito',tej:'tejano',teja:'tejano',tejan:'tejano',chick:'chicken',chik:'chicken',st:'street',stt:'street',enchs:'enchiladas',chimis:'chimichangas',sm:'small',lg:'large',crnchy:'crunchy',sft:'soft',guac:'guac',chimi:'chimi',chimis:'chimis',mx:'mix',veg:'veggies',grl:'grilled',grld:'grilled'};
 function expandPad(text){
   return text.split(/\r?\n|;/).map(l=>{l=' '+l.toLowerCase().replace(/w\/o\b/g,' without ').replace(/\bo\/s\b/g,' on the side ').replace(/\bw\//g,' with ').replace(/\//g,' ')+' ';
     let q=null;l=l.replace(/\b(\d+)\s?x\b/,(m,n)=>{q=n;return ' '}).replace(/\bx\s?(\d+)\b/,(m,n)=>{q=n;return ' '});
+    if(!q&&!/^\s*\d/.test(l)&&!/#|\bfor\s+\d+\s*$|lunch\s+\d+\s*$/.test(l))l=l.replace(/\s(\d{1,2})\s*$/,(m,n)=>{q=n;return ' '});
     l=l.replace(/\bx\s+(?=[a-z])/g,' extra ');
     l=l.split(/\s+/).map(w=>SHORT[w]??w).join(' ').trim();
     return (q?q+' ':'')+l}).filter(l=>l.trim()).join(' , ')}
@@ -1137,8 +1138,9 @@ function splitW(lw,VS,V){const n=lw.length,dp=Array(n+1).fill(null);dp[0]={c:0,p
       if(/^\d+$/.test(w))c=0;else if(VS.has(w)&&(w.length>=3||SHORT[w]))c=0;else if(w.length>=5){const z=snapW(w,V);if(z){c=z[1]*1.2;o=z[0]}}
       if(c==null)continue;const t={c:dp[i].c+c+.35,p:[...dp[i].p,o]};if(!dp[j]||t.c<dp[j].c)dp[j]=t}}
   return dp[n]&&dp[n].p.length>1?dp[n].p.join(' '):null}
+const PADFORM=/guest\s*check|ncco|made in the usa|guest receipt|^\W*(date|table|guests|server|tax|total|amount)\W*$|drink.{0,4}special|soup\W*salad|^\W*\d{4,}\W*$/i;
 function fixOcr(text){const VS=padVocab(),V=[...VS];
-  return text.split(/\r?\n/).map(l=>{l=l.replace(/[—–_=~|\[\]{}`"“”‘’«»•·]+/g,' ').replace(/(^|\s)[-.,:;]+(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
+  return text.split(/\r?\n/).filter(l=>!PADFORM.test(l)).map(l=>{l=l.replace(/[—–_=~|\[\]{}`"“”‘’«»•·]+/g,' ').replace(/(^|\s)[-.,:;]+(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
     l=l.replace(/^[zZ](?=\s)/,'2').replace(/^[lIi!](?=\s)/,'1').replace(/^[sS](?=\s)/,'5').replace(/^[oO](?=\s)/,'0');
     const out=l.split(' ').map(w=>{let lw=w.toLowerCase().replace(/[^a-z0-9\/]/g,'');if(!lw)return '';
       if(/[a-z]/.test(lw)&&/[015]/.test(lw)&&!/^\d+x$|^x\d+$/.test(lw)){const t=lw.replace(/0/g,'o').replace(/1/g,'l').replace(/5/g,'s');if(VS.has(t)||snapW(t,V))lw=t}
@@ -1148,9 +1150,66 @@ function fixOcr(text){const VS=padVocab(),V=[...VS];
       const sp=splitW(lw.replace(/^(\d+)/,''),VS,V);if(sp)return (lw.match(/^\d+/)?.[0]?lw.match(/^\d+/)[0]+' ':'')+sp;
       return lw}).filter(Boolean);
     return out.some(w=>VS.has(w)&&w.length>=2&&!/^(x|and|on|the|or|with|no)$/.test(w))?out.join(' '):''}).filter(Boolean).join('\n')}
+// ---- AI reading (Claude). The key is pasted by Takashi and kept only in this browser's storage, never in the page or the repo. ----
+const AIM={'claude-opus-5-6':{nm:'Best (Opus 5.6)',in:4,out:20},'claude-haiku-5-5':{nm:'Cheapest (Haiku 5.5)',in:.1,out:.5}};
+const aiCfg=()=>{try{return JSON.parse(localStorage.getItem('emAI')||'null')}catch(e){return null}};
+const aiSave=c=>c?localStorage.setItem('emAI',JSON.stringify(c)):localStorage.removeItem('emAI');
+const PADSCHEMA={type:'object',additionalProperties:false,required:['items','table','crossed_out'],properties:{
+  items:{type:'array',items:{type:'object',additionalProperties:false,required:['qty','item','mods','written','unsure'],properties:{
+    qty:{type:'integer'},item:{type:'string'},mods:{type:'string'},written:{type:'string'},unsure:{type:'boolean'}}}},
+  table:{type:'string'},crossed_out:{type:'array',items:{type:'string'}}}};
+function padSys(){const names=[...new Set(ALL.map(i=>i.n.replace(/ \(price \d\)$/,'')))].join('; ');
+  return `You read photos of handwritten order pads (guest checks) from El Machete, a Mexican restaurant. A server wrote the order by hand, often fast, in shorthand and with misspellings.
+Rules:
+- Read only what the server wrote. Ignore everything printed on the form: the GuestCheck logo, Date, Table, Guests, Server, the "DRINK - SPECIAL - APPS - SOUP/SALAD - DESSERT" header, Tax, Total, serial numbers, ncco.com, Guest Receipt.
+- Skip any line that is crossed out or scribbled over. Put its text in crossed_out instead.
+- One entry per written line, in the order written. A number before or after an item is its quantity (qty, default 1).
+- Map each line to the closest name in the menu list below and put that exact name in item. Server shorthand examples: chx/chk = chicken, stk = steak, shp = shrimp, NL = no lettuce, SC = sour cream, OTS = on the side, flr = flour, x = extra, w/ = with, w/o = without, faj = fajitas, quesa = quesadilla, tej = Tejano, st tacos = street tacos.
+- Put changes the server wrote in mods as plain words, like "shredded chicken, flour, no lettuce, sour cream on the side". Leave mods empty when there are none.
+- written is the line exactly as you read it. Set unsure to true when you can't read a word or no menu name fits well; then keep your best guess in item.
+- A circled number in the margin is usually the table number: put it in table, not in items. table is empty when there is none.
+Menu: ${names}`}
+async function aiReadPad(file,cfg,say){
+  const url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
+  const M=2000,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  const data=c.toDataURL('image/jpeg',.85).split(',')[1];
+  say('Reading your pad with AI…');
+  const {default:Anthropic}=await import(ocrBase()+'anthropic-sdk.js');
+  const client=new Anthropic({apiKey:cfg.key,dangerouslyAllowBrowser:true});
+  const params={model:cfg.model,max_tokens:16000,system:padSys(),output_config:{effort:'low',format:{type:'json_schema',schema:PADSCHEMA}},
+    messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:'Read this order pad.'}]}]};
+  const send=async()=>{
+    // Opus: server-side fallback if the model declines; if that option is refused, send the plain request
+    if(cfg.model==='claude-opus-5-6')try{return await client.beta.messages.create({...params,betas:['server-side-fallback-2026-07-01'],fallbacks:'default'})}catch(e){if(!(e instanceof Anthropic.BadRequestError))throw e}
+    return client.messages.create(params)};
+  let r=await send();if(r.stop_reason==='schema_enforcement_failed')r=await send();
+  if(r.stop_reason==='refusal')throw new Error('the AI declined to read this photo');
+  if(r.stop_reason!=='end_turn')throw new Error('no answer ('+r.stop_reason+')');
+  const txt=[...r.content].reverse().find(b=>b.type==='text')?.text;const out=JSON.parse(txt);
+  const P=AIM[cfg.model]||AIM['claude-opus-5-6'],u=r.usage||{};const cost=((u.input_tokens||0)*P.in+(u.cache_creation_input_tokens||0)*P.in*1.25+(u.cache_read_input_tokens||0)*P.in*.1+(u.output_tokens||0)*P.out)/1e6;
+  cfg.spent=(cfg.spent||0)+cost;cfg.n=(cfg.n||0)+1;aiSave(cfg);
+  return {out,cost}}
+function aiDialog(back){const c=aiCfg()||{model:'claude-opus-5-6'};
+  dialog(`<h3>AI reading</h3><p class="sub">Paste your Claude API key from <b>platform.claude.com</b> (API keys page). It stays only in this browser on this phone. It never goes into the trainer's code or the website.</p>
+  <label class="lbl2">API key</label><input id="aik" class="input" type="password" autocomplete="off" placeholder="sk-ant-…" value="${esc(c.key||'')}">
+  <label class="lbl2" style="margin-top:10px;display:block">Reader</label><div class="opts">${Object.entries(AIM).map(([m,v])=>`<button data-aim="${m}" class="${c.model===m?'on':''}">${v.nm}</button>`).join('')}</div>
+  ${c.n?`<p class="sub">So far: ${c.n} photo${c.n>1?'s':''}, about $${c.spent.toFixed(3)}.</p>`:''}
+  <div class="r2" style="margin-top:12px">${c.key?'<button id="aidel">Remove key</button>':''}<button id="aix">Cancel</button><button class="pri" id="aiok">Save</button></div>`,b=>{
+    b.querySelectorAll('[data-aim]').forEach(x=>x.onclick=()=>{c.model=x.dataset.aim;b.querySelectorAll('[data-aim]').forEach(y=>y.classList.toggle('on',y===x))});
+    b.querySelector('#aix').onclick=()=>back();b.querySelector('#aidel')?.addEventListener('click',()=>{aiSave(null);back()});
+    b.querySelector('#aiok').onclick=()=>{const k=b.querySelector('#aik').value.trim();if(!k){aiSave(null);return back()}c.key=k;aiSave(c);back()}})}
 async function readPad(file,b){
   const st=b.querySelector('#ocst'),ta=b.querySelector('#opad');st.hidden=false;
   const say=t=>{st.textContent=t};say('Opening photo…');
+  const cfg=aiCfg();
+  if(cfg?.key)try{const {out,cost}=await aiReadPad(file,cfg,say);
+      const lines=(out.items||[]).map(x=>`${x.qty>1?x.qty+' ':''}${x.item}${x.mods?' '+x.mods:''}`);
+      if(!lines.length){say("The AI found no order lines. Try again closer, with the whole pad in the photo.");return}
+      ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+lines.join('\n');S.padText=ta.value;save();
+      const uns=(out.items||[]).filter(x=>x.unsure).map(x=>'"'+x.written+'"');
+      st.innerHTML=esc(`Read with AI${out.table?' (table '+out.table+')':''}. Fix anything wrong, then tap Steps or Guide me.`)+(uns.length?'<br>'+esc('Not sure about: '+uns.join(', ')):'')+(out.crossed_out?.length?'<br>'+esc('Skipped crossed-out: '+out.crossed_out.join(', ')):'')+`<br><small>This photo cost about $${cost.toFixed(cost<.01?4:3)}.</small>`;
+      ta.focus();return}
+    catch(e){const m=e?.status===401?"That API key didn't work. Check it in AI reading.":e?.status===429?'Too many photos at once. Wait a minute and try again.':/credit balance/i.test(e?.message||'')?'Your Claude credit balance is empty. Add credits at platform.claude.com.':"AI reading failed ("+(e?.message||e)+").";say(m);return}
   try{const url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
     const c=prepPhoto(img);URL.revokeObjectURL(url);
     say(OCRW?'Reading your writing…':'Getting the reader ready (first time downloads about 7 MB)…');
@@ -1164,12 +1223,14 @@ function padDialog(){
   dialog(`<h3>Read my order</h3><p class="sub">Take a photo of your order pad, or type it. One item per line. Shorthand works: chx, stk, NL, SC, OTS, flr, x2.</p>
   <div class="r2 ocam"><button class="pri" id="ocam">📷 Take photo</button><button id="opic">🖼 Choose photo</button></div>
   <input type="file" id="ocf1" accept="image/*" capture="environment" hidden><input type="file" id="ocf2" accept="image/*" hidden>
+  <p class="sub aist">${aiCfg()?.key?`🤖 AI reading on: ${esc((AIM[aiCfg().model]||{}).nm||'')} · <a href="#" id="aiset">Change</a>`:`Free reader (rough on handwriting) · <a href="#" id="aiset">Turn on AI reading</a>`}</p>
   <p class="sub ocst" id="ocst" hidden></p>
   <textarea id="opad" class="input" rows="7" placeholder="2 chx chimi NL SC OTS&#10;pollo loco flr x rice&#10;cd&#10;3 bt crunchy">${esc(S.padText||'')}</textarea>
   <div class="r3"><button id="ox">Close</button><button id="ocl">Clear</button><button id="os">Steps</button><button class="pri" id="og">Guide me</button></div>`,b=>{
     const v=()=>{const t=b.querySelector('#opad').value.trim();S.padText=t;save();return t};
     b.querySelector('#ocam').onclick=()=>b.querySelector('#ocf1').click();b.querySelector('#opic').onclick=()=>b.querySelector('#ocf2').click();
     ['#ocf1','#ocf2'].forEach(q=>b.querySelector(q).onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)readPad(f,b)});
+    b.querySelector('#aiset').onclick=e=>{e.preventDefault();v();aiDialog(padDialog)};
     b.querySelector('#ocl').onclick=()=>{b.querySelector('#opad').value='';v();b.querySelector('#ocst').hidden=true};
     b.querySelector('#ox').onclick=()=>{v();close()};b.querySelector('#os').onclick=()=>{const t=v();if(t)showSteps(t)};b.querySelector('#og').onclick=()=>{const t=v();if(!t)return;close();startGuide(t)}});
   }
