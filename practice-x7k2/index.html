@@ -815,7 +815,8 @@ function itemSheet(it,edit){
   const calc=()=>{let base=it.p||0,extra=0;const parts=[];
     G.forEach(g=>[...st.sel[g.id]].forEach(i=>{const o=g.opts[i];if(g.abs)base=mP(o);else extra+=mP(o);parts.push(mN(o))}));
     st.pfx.forEach(x=>{extra+=x.p;parts.push(x.t)});return{price:cents(base+extra),parts}};
-  const missing=()=>G.filter(g=>g.req&&!st.sel[g.id].size);
+  // items that ring straight onto the check never block Done (their choices are added later from the check)
+  const missing=()=>DIRECT.has(it.n)?[]:G.filter(g=>g.req&&!st.sel[g.id].size);
   const draw=()=>{
     const {price}=calc();
     $('box').innerHTML=`<div class="ish"><button class="round" id="ix" aria-label="Close">✕</button><div><b>${esc(it.n)}</b><div class="sub">${money(price)}</div></div></div>
@@ -1296,7 +1297,10 @@ document.body.addEventListener('input',e=>{if(e.target.id==='sq'){q=e.target.val
 HH.addEventListener('change',render);
 setInterval(()=>{if(tab==='floor'&&$('dlg').hidden)render()},15000);
 
-function start(d){if(!(d&&d.checks)){try{d=JSON.parse(localStorage.getItem('emTrainer')||'null')}catch(e){}}if(d&&d.checks)S={...fresh(),...d};render();if(S.loggedOut)showLogin()}
+function start(d){if(!(d&&d.checks)){try{d=JSON.parse(localStorage.getItem('emTrainer')||'null')}catch(e){}}if(d&&d.checks)S={...fresh(),...d};
+  // old Pollo Loco lines from the 2-price tile -> the Chicken/Steak variation
+  Object.values(S.checks||{}).forEach(c=>(c.items||[]).forEach(l=>{const m=/^Pollo Loco \(price ([12])\)$/.exec(l.n);if(!m)return;const v=m[1]==='1'?['Chicken Pollo Loco',14]:['Steak Pollo Loco',15];l.n='Pollo Loco';l.mod=[v[0],l.mod].filter(Boolean).join(' · ');if(!l.p)l.p=v[1];if(l.note==='price not photographed')l.note=''}));
+  render();if(S.loggedOut)showLogin()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
