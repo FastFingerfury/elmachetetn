@@ -1356,10 +1356,10 @@ const BAR=[
   ing:[['1.5 oz','Coconut rum (Malibu)'],['3 oz','Hibiscus tea (Jamaica)'],['0.75 oz','Lime juice'],['1 oz','Pineapple juice']],
   st:[['Add the rum, hibiscus tea, lime juice and pineapple juice to the shaker',1],['Add ice and shake',1],['Pour into the short glass',0],['Garnish with a lime',1]],
   note:['The notebook says Malibu. The printed rum list just says "Coconut Rum".']},
- {s:'More cocktails',n:'Cantarito',p:'',d:'Tequila, orange, grapefruit & lime juice, a pinch of salt, topped with grapefruit soda.',src:'typ',glass:'Clay cantarito cup (or a tall glass)',rim:'Tajín (chili salt) with lime',gar:'Orange, lime and grapefruit wedges',m:'Build in the cup',
+ {s:'Off the menu',n:'Cantarito',p:'',d:'Tequila, orange, grapefruit & lime juice, a pinch of salt, topped with grapefruit soda.',src:'typ',glass:'Clay cantarito cup (or a tall glass)',rim:'Tajín (chili salt) with lime',gar:'Orange, lime and grapefruit wedges',m:'Build in the cup',
   ing:[['2 oz','Tequila (Piedra Azul)'],['1 oz','Orange juice'],['1 oz','Grapefruit juice'],['½ lime','Squeezed (about 0.5 oz)'],['Pinch','Salt'],['Top','Grapefruit soda (Squirt)']],
   st:[['Rim the cup: wipe it with lime and dip it in Tajín',0],['Fill the cup with ice',0],['Add the tequila, orange juice and grapefruit juice, squeeze in ½ lime, add a pinch of salt',0],['Top with grapefruit soda and stir',0],['Garnish with orange, lime and grapefruit wedges',0]],
-  note:['Not in the notebook and not on the printed bar menu. This is the typical Jalisco recipe. Ask the bartender for their pour, the cup and the price.']},
+  note:['Not on the printed menu, but the bar makes it when a guest asks.','Not in the notebook either, so this is the typical Jalisco recipe. Ask the bartender for their pour, the cup and the price.']},
  {s:'Machine',n:'Margarita machine batch (1 gallon)',p:'',src:'nb',glass:'Margarita machine',m:'Pour into the machine',
   ing:[['1 bottle','Tequila (Piedra Azul)'],['8 oz / 200 ml','Triple sec'],['8 oz / 200 ml','Orange juice'],['6 oz','Sprite / Starry'],['550 ml','Sour mix'],['2 liters','Margarita mix']],
   st:[['Pour everything into the machine',1]],note:['From the notebook. Starry is the Sprite they carry (they\'re a Pepsi place).']}
@@ -1371,7 +1371,7 @@ const POUR=[['Tequila',['Piedra Azul (house)','1800 Blanco','1800 Reposado','180
  ['Draft beer',['Imported 32 oz $9.00 · 22 oz $7.00 · 16 oz $6.00','Domestic 32 oz $7.00 · 22 oz $6.00 · 16 oz $5.00']],
  ['Bottle beer',['Imported $6.00 · Domestic $5.00']],
  ['Cervezas que tenemos',['Dos XX Amber','Miller Lite','Modelo Especial','Michelob Ultra']]];
-const BSEC=['Margaritas','Daiquiris','House Cocktails','House Special Cocktails','More cocktails','Machine'];
+const BSEC=['Margaritas','Daiquiris','House Cocktails','House Special Cocktails','Off the menu','Machine'];
 function barCard(x,i){const nb=x.src==='nb';
   return `<div class="bxr" data-s="${esc((x.n+' '+(x.d||'')+' '+x.ing.map(g=>g[1]).join(' ')).toLowerCase())}"><button class="bxh" data-bxo="${i}"><span><b>${esc(x.n)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span><span class="bxp">${esc(x.p)}<i class="bxb ${nb?'nb':'ty'}">${nb?'Notebook':'Typical'}</i></span></button>
   <div class="bxc">
@@ -1383,7 +1383,7 @@ function barCard(x,i){const nb=x.src==='nb';
    ${(x.note||[]).map(t=>`<p class="bxn">${esc(t)}</p>`).join('')}
   </div></div>`}
 function barView(){
-  return `<div class="bxw0"><div class="bxbar"><input class="input bxq" placeholder="Search a drink or ingredient" autocomplete="off"><div class="bxch">${[...BSEC.filter(s=>s!=='Machine'),'Liquor & beer'].map(s=>`<button data-bxs="${esc(s)}">${esc(s.replace('House Special Cocktails','Specials').replace('House Cocktails','House').replace('More cocktails','More'))}</button>`).join('')}</div></div>
+  return `<div class="bxw0"><div class="bxbar"><input class="input bxq" placeholder="Search a drink or ingredient" autocomplete="off"><div class="bxch">${[...BSEC.filter(s=>s!=='Machine'),'Liquor & beer'].map(s=>`<button data-bxs="${esc(s)}">${esc(s.replace('House Special Cocktails','Specials').replace('House Cocktails','House').replace('Off the menu','Off menu'))}</button>`).join('')}</div></div>
   <div class="bxlist">${BSEC.map(s=>`<h3 class="bxsh" id="bxs-${s.replace(/\W/g,'')}">${esc(s==='Machine'?'Margarita machine':s)}</h3>${BAR.map((x,i)=>x.s===s?barCard(x,i):'').join('')}`).join('')}
   <h3 class="bxsh" id="bxs-Liquorbeer">Liquor & beer</h3><div class="bxpour">${POUR.map(([h,l])=>`<div><b>${esc(h)}</b>${l.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`).join('')}</div>
   <p class="fine" style="font-size:12px;color:var(--mute);margin:10px 2px">Names, prices and menu lines are copied from the printed bar menu (photos Dec 29). Amounts and steps come from the bar's recipe notebook where it has the drink. "(not in notebook)" marks steps that are normal bar practice the notebook leaves out, mostly the ice.</p></div></div>`}
