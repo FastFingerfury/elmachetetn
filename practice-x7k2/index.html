@@ -230,7 +230,7 @@ textarea.input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border
 .bxsh{margin:16px 2px 6px;font-size:15px}.bxr{border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--bg);overflow:hidden}
 .bxh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:12px 12px;background:none}.bxh small{display:block;color:var(--mute);font-weight:400;margin-top:2px;font-size:13px}.bxp{text-align:right;white-space:nowrap;font-size:13px;color:var(--mute)}.bxp{flex-shrink:0}.bxh>span:first-child{flex:1;min-width:0}
 .bxb{display:block;font-style:normal;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-top:4px}.bxb.nb,.bxsrc.nb{background:#e3f3e7;color:#1d6a35}.bxb.ty,.bxsrc.ty{background:#fff1cc;color:#7d5200}
-.bxc{display:none;padding:0 12px 12px}.bxr.open .bxc{display:block}.bxr.open{border-color:var(--ink)}
+.bxc{display:none;padding:0 12px 12px}.bxr.open .bxc{display:block}.bxr.open{border-color:var(--ink)}.bxdlg .bxr{margin:4px 0 8px}.bxdlg .bxh{cursor:default}
 .bxsrc{border-radius:8px;padding:7px 9px;font-size:13px;font-weight:600}.bxw{background:#fde4e1;color:#8a1f12;border-radius:8px;padding:7px 9px;font-size:13px;margin-top:6px}
 .bxtags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.bxtags span{background:var(--tile);border-radius:6px;padding:4px 8px;font-size:13px}
 .bxc h4{margin:12px 0 6px;font-size:14px}.bxc h4 small{font-weight:400;color:var(--mute);font-size:12px}
@@ -326,11 +326,11 @@ const CATS=[
  {id:'house',name:'Specialties of the House',c:'red',items:['Traditional Huarache','Taquitos Mexicanos','Steak & Shrimp Platter','Chori Pollo','Quesabirria','Tacos De Carne Asada','Tamales De Mama','Chuletas De Puerco','Carne Asada','Piña Loca','Chicken Shrimp Platter','Costillas De Res','Chile Rellenos Platter','Carnitas','Molcajete Ranchero','Hawaiian Chicken Platter',['Arroz Con Pollo',15],['Pollo Loco',14],'Texas Rice','Quesabirria Tacos',"Tortas Mexicana's",'Steak Loco','El Machete Platter','Pollo a la Plancha','La Arrachera','Quesabirria Thursday Especial']},
  {id:'bar',name:'Bar Drinks',c:'blue',items:[
  {g:'Top US Bar Drinks',items:["#1 Margarita", "#2 Mojito", "#3 Old Fashioned", "#4 Martini", "#5 Espresso Martini", "#6 Moscow Mule", "#7 Negroni", "#8 Aperol Spritz", "#9 Whiskey Sour", "#10 Manhattan", "#11 Cosmopolitan", "#12 Gin & Tonic", "#13 Bloody Mary", "#14 Paloma", "#15 Vodka Soda", "#16 Rum & Coke", "#17 Daiquiri", "#18 Pina Colada", "#19 Long Island Iced Tea", "#20 Mimosa", "#21 Tom Collins", "#22 Lemon Drop", "#23 Mai Tai", "#24 Ranch Water"]},
- {g:'House Recipes',items:['El Patron', 'Panchito', 'Cucumber Cooler', 'Coconut Hibiscus Punch', 'Skinny Margarita']},
+ {g:'House Recipes',items:[['Classic Margarita',8],['Mango Margarita',9],['Peach Margarita',9],['Spicy Margarita',8.5],['Strawberry Daiquiri',9],['Mango Daiquiri',9],['Peach Daiquiri',9],['La Chona',10],['Lupita',10],['El Patrón',12],['Panchito',10],['Cucumber Cooler',12],['Pineapple Jalapeño Mule',12],['Coconut Hibiscus Punch',12]]},
   {g:'Beer Bottle',items:['Modelo Esp','Corona Family Grand','Michelob Ultra','Michelada Importada','Modelo Negra','Tecate','Miller Light','Michelada Domestica','Corona Extra','DOS Amber','Coors Light','Michelada Lunes Especial','Corona Light','XX Lager','Bud Light','Clamato','Corona Premier','Pacifico','Yuengling','Michelada Caguamas','Corona Family','Victoria','Rose']},
   {g:'Draft Beer',items:['16oz Miller lite Draft','22oz Miller Lite Draft','32oz Miller Lite Draft',['Imported Draft Pitcher',null,'price hidden by glare in photo'],'16oz Ultra Draft','22oz Ultra Draft','32oz Ultra Draft',['Domestic Draft Pitcher',15.99],'16oz Modelo Draft','22oz Modelo Draft','32oz Modelo Draft','16oz DOS XX Draft','22oz DOS XX Draft','32oz DOS XX Draft','Wednesday 16oz beer']},
   {g:'Liquor',items:['Blue Hawaiian','Bloody Mary','Cantarito','Cayman Jack Margarita','Chona','Como La Flor','Daiquiri','DBL Gin & Tonic','DBL House Shot','DBL Top Shelf Shot','DBL Whiskey & Coke','Flavored Daiquiri','Gin & Tonic','House Shot','Jack Frost Cocktail','La Jefas Mojito','Liquid Marijuana','Long Island Tea','Lupita','Madrazo','Mango Chela','Mango Tajin Margarita','Margaritas','Moscow Mule','OLD Fashioned','Paloma','Passion Mojito','Pina Colada','Regular Mojito','Sex on the Beach','Smirnoff','Tequila Sunrise','Top Shelf Shot','Whiskey & Coke','Whiskey Sour']},
-  {g:'Margaritas',items:['Regular Margarita','Jumbo Margarita','Top Shelf Jumbo Margarita','Top Shelf Regular Margarita','Pitcher of Margarita','Eslabon Margarita','Tajin Mango Margarita','Texas Margarita','Margarita de Sabor','Regular Margarita Especial Mon- Wed']},
+  {g:'Margaritas',items:['Regular Margarita','Jumbo Margarita','Top Shelf Jumbo Margarita','Top Shelf Regular Margarita','Pitcher of Margarita','Eslabon Margarita','Tajin Mango Margarita','Texas Margarita','Margarita de Sabor','Regular Margarita Especial Mon- Wed','Skinny Margarita','Margarita machine batch (1 gallon)']},
   {g:'Vodka & Gin',items:[['Absolute',8.99],['Bombay',7.99],['Titos Vodka',7.99]]},
   {g:'Tequila',items:['1942','Don Julio Anejo','Don Julio Repesado','Don Julio Silver','El Charro','Herradura','Patron Anejo','Patron Repesado','Patron Silver','Piedra Azul']},
   {g:'Rum',items:[['Bacardi',7.99],['Cruzan Rum',7.99],['Malibu',7.99]]},
@@ -741,6 +741,7 @@ function add(n,p,extra){
 }
 function addItem(n,force){
   const it=ALL.find(i=>i.n===n);if(!it)return;
+  if(!force&&it.cid==='bar'){const bx=barFor(it);if(bx)return barDlg(bx,it)}
   if(!force&&it.cid==='bar'&&RECIPE[n])return recipeCard(it);
   if(DIRECT.has(it.n))return add(n,it.p??0,it.p==null||it.why?{note:it.why||'price not photographed'}:null);
   if(sheetGroups(it).length)return itemSheet(it);
@@ -1377,6 +1378,21 @@ const POUR=[['Tequila',['Piedra Azul Blanco (house)','1800 Blanco','1800 Reposad
  ['Draft beer',['Imported 32 oz $9.00 · 22 oz $7.00 · 16 oz $6.00','Domestic 32 oz $7.00 · 22 oz $6.00 · 16 oz $5.00']],
  ['Bottle beer',['Imported $6.00 · Domestic $5.00']],
  ['Cervezas que tenemos',['Dos XX Amber','Miller Lite','Modelo Especial','Michelob Ultra']]];
+// Menu > Bar Drinks: House Recipes = drinks on the printed bar menu; off-menu ones sit with the register group they belong to
+const BARONLY=new Set(['Skinny Margarita','Margarita machine batch (1 gallon)']);
+const BARLINK={'Regular Margarita':'Classic Margarita','Texas Margarita':'Cadillac / Texas / Top Shelf Margarita','Top Shelf Regular Margarita':'Cadillac / Texas / Top Shelf Margarita','Top Shelf Jumbo Margarita':'Cadillac / Texas / Top Shelf Margarita','Chona':'La Chona','Lupita':'Lupita','Cantarito':'Cantarito'};
+const REGOF={'Classic Margarita':'Regular Margarita','La Chona':'Chona','Lupita':'Lupita'};
+const CLOSEST=new Set(['Regular Margarita']);
+const barOwn=it=>it.grp==='House Recipes'||BARONLY.has(it.n);
+function barFor(it){const nm=barOwn(it)?it.n:BARLINK[it.n];return nm?BAR.find(b=>b.n===nm):null}
+function barDlg(x,it){const own=barOwn(it),reg=own?REGOF[it.n]:it.n,r=reg&&ALL.find(y=>y.n===reg&&y.grp!=='House Recipes');
+  const html=`<div class="rc bxdlg"><div class="rch"><span><span class="tag">${own&&it.grp==='House Recipes'?'House recipe':'Recipe'}</span></span><button class="round" id="rx" aria-label="Close">✕</button></div>
+  ${barCard(x,BAR.indexOf(x)).replace('class="bxr"','class="bxr open"').replace(' data-bxo=',' data-bxno=')}
+  ${r&&!own?'':`<p class="fine">${r?`Ring it in as Bar Drinks › ${esc(r.grp||'')} › ${esc(r.n)}${CLOSEST.has(r.n)?' (closest button)':''}.`:'Not a register button. Ask the bartender how they ring it.'}</p>`}
+  <div class="r2">${r?'<button id="rring">Ring it in</button>':''}<button class="pri" id="rok">Got it</button></div></div>`;
+  dialog(html,b=>{b.querySelector('#rx').onclick=close;b.querySelector('#rok').onclick=close;const g=b.querySelector('#rring');if(g)g.onclick=()=>{close();if(ALL.find(y=>y.n===r.n)===r)addItem(r.n,true);else add(r.n,r.p??0,r.p==null||r.why?{note:r.why||'price not photographed'}:null)}});
+  if(HH.matches)$('dlg').classList.add('sheet');
+}
 const BSEC=['Margaritas','Daiquiris','House Cocktails','House Special Cocktails','Off the menu','Machine'];
 function barCard(x,i){const nb=x.src==='nb';
   return `<div class="bxr" data-s="${esc((x.n+' '+(x.d||'')+' '+x.ing.map(g=>g[1]).join(' ')).toLowerCase())}"><button class="bxh" data-bxo="${i}"><span><b>${esc(x.n)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span><span class="bxp">${esc(x.p)}<i class="bxb ${nb?'nb':'ty'}">${nb?'Notebook':'Typical'}</i></span></button>
