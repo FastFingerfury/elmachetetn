@@ -133,6 +133,17 @@ aside h2{margin:0;font-size:22px;font-weight:600}
 .det .sum{display:grid;grid-template-columns:1fr auto;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .det .sum span{padding:10px 12px;border-bottom:1px solid var(--line)}
 .more{max-width:760px}
+.sq{max-width:640px;margin:0 auto;padding-bottom:24px}.sqchips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.sqchips button{padding:9px 14px;border-radius:999px;background:var(--tile);font-weight:600;font-size:14px}.sqchips button.on{background:var(--goBg);color:var(--goInk)}
+.sqsc{display:flex;gap:16px;color:var(--mute);font-size:14px;margin:0 2px 10px}.sqsc b{color:var(--ink)}
+.sqcard{background:var(--pane);border:1px solid var(--line);border-radius:14px;padding:18px 16px;text-align:center;margin-bottom:12px}.sqcard small{color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.04em}.sqcard h3{font-size:26px;margin:6px 0 4px;line-height:1.15}.sqcard p{margin:0;color:var(--mute)}
+.sqbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sqbtns button{min-height:58px;border-radius:12px;background:var(--tile);font-weight:600;font-size:15px;padding:8px;line-height:1.2}.sqbtns button:hover:not([disabled]){background:var(--tileh)}
+.sqbtns button.right{background:#2e7d32;color:#fff}.sqbtns button.wrong{background:var(--red);color:#fff}.sqbtns button.dim{opacity:.45}
+.sqfb{margin-top:12px;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}.sqfb.ok{background:light-dark(#e3f3e4,#1d3320)}.sqfb.no{background:light-dark(#fbe4e4,#3a1f1f)}.sqfb q{font-style:italic;color:var(--mute);font-size:14px}.sqfb q::before{content:'Menu: “'}.sqfb q::after{content:'”'}
+.sqnext{display:block;width:100%;margin-top:10px;min-height:54px;border-radius:12px;background:#2e7d32;color:#fff;font-weight:700;font-size:16px}
+.sqsrc{font-size:12px;color:var(--mute);margin:12px 2px}
+.sqtip{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:6px}.sqtip>b:first-child{display:block;margin-bottom:4px}
+.sqh{margin:16px 2px 4px;font-size:16px}.sqh span{color:var(--mute);font-weight:500;font-size:13px}.sql{margin:0;padding-left:20px;line-height:1.6}.sql small{color:var(--mute)}.sqmiss{font-size:11px;background:var(--red);color:#fff;border-radius:6px;padding:1px 5px;vertical-align:1px}
+
 .more h3{font-size:24px;margin:0}
 .mode{background:var(--tile);border-radius:10px;padding:12px 16px;margin:14px 0}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
@@ -425,6 +436,7 @@ function topBar(){
   if(tab==='orders')return `<div class="crumb"><b style="border:0;font-size:22px">Orders</b></div>`;
   if(tab==='tx')return `<div class="crumb"><b style="border:0;font-size:22px">Transactions</b></div>`;
   if(tab==='more')return '';
+  if(tab==='quiz')return `<button class="round" id="quizBack" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 10H4m5-5-5 5 5 5"/></svg></button><div class="crumb"><b style="border:0;font-size:22px">Rice & beans</b></div><button class="tab" id="sqReset" style="padding:10px 14px;background:var(--tile);border-radius:999px">Reset</button>`;
   if(tab==='notes')return `<button class="round" id="notesBack" aria-label="Back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 10H4m5-5-5 5 5 5"/></svg></button><div class="crumb"><b style="border:0;font-size:22px">My order notes</b></div>${tools}`;
   if(!cat&&!group&&!q&&tab==='menu'&&!top.search)return `<div class="crumb"><button class="tab ${top.kp?'on':''}" id="kp">Keypad</button><button class="tab ${top.kp?'':'on'}" id="hm">Menu</button></div>${tools}`;
   if(top.search)return `${back}<div class="crumb"><b>Search</b></div>`;
@@ -516,8 +528,109 @@ function txView(){
   <div class="sum"><span>Subtotal</span><span>${money(t.sub)}</span>${t.disc?`<span>Discount</span><span>−${money(t.disc)}</span>`:''}${t.sur?`<span>Credit card surcharge (3%)</span><span>${money(t.sur)}</span>`:''}<span>TN Tax (9.75%)</span><span>${money(t.tax)}</span>${t.lbd?`<span>LBD Tax (15%)</span><span>${money(t.lbd)}</span>`:''}${t.grat?`<span>Auto-gratuity</span><span>${money(t.grat)}</span>`:''}<span><b>Total</b></span><span><b>${money(t.total)}</b></span></div></div></div>`;
 }
 const MORE=['Items','Cash Management','Shift reports','Live sales','Close of day','Customers','Staff','Reports','Inventory','Online','Invoices','Estimates','Contracts','Payment links','Notifications','Suggest a feature',"What's New",'Support','Messages','Settings'];
+
+/* ---------- rice & beans quiz (sides from the printed menu, el-machete-menu-verbatim.txt) ---------- */
+const SQA=[['both','Rice + beans'],['rice','Rice only'],['none','No rice or beans'],['inside','Inside the burrito'],['beans','Beans only'],['pick','Guest picks rice OR beans']];
+const SQ=[
+['Traditional Huarache','House','none','Filled with chopped steak, avocado, lettuce, tomato, sour cream and Mexican cheese.','No sides listed.'],
+['Arroz Con Pollo','House','rice','Served with Mexican rice, lettuce, sour cream and tortillas.','Cheesy chicken = rice only.'],
+['Carne Asada','House','both','Served with Mexican rice, beans, and tortillas.'],
+['Chiles Rellenos Platter','House','both','Served with rice, beans.','The one platter that gets both.'],
+['Quesabirria','House','none','Served with consommé, onions, cilantro, and lime.','Consommé instead of sides.'],
+['Taquitos Mexicanos','House','both','Served with Mexican rice and beans.'],
+['Piña Loca','House','both','Served with rice, beans, salad and your choice of tortillas.'],
+['Carnita','House','both','Served with rice and beans.','Plus nopal pico de gallo or a regular salad.'],
+['Steak and Shrimp Platter','House','rice','Served with salad and rice.','Platters = rice only.'],
+['Tamales De "Mama"','House','both','Served with rice and beans.'],
+['Pollo Loco','House','rice','Served with Mexican rice and tortillas.','Cheesy chicken = rice only. Salad or no salad.'],
+['Molcajete Ranchero','House','both','Served with charro beans, rice and tortillas.','Charro beans.'],
+['Chori-Pollo','House','both','Served with rice, beans, and tortillas.','The cheesy chicken dish that does get beans.'],
+['La Arrachera','House','both','Accompanied with rice and charro beans, corn or flour tortillas.','Charro beans.'],
+['Chuletas De Puerco','House','both','Served with "casamiento" white rice, black beans, salad and fried plantains.','White rice and black beans, plus plantains.'],
+['Costillas De Res','House','both','Served with "casamiento" rice, black beans, nopal & salad.','Black beans.'],
+['Hawaiian Chicken Platter','House','rice','Accompanied with rice, lettuce, pico de gallo, tortillas and sour cream.','Platters = rice only.'],
+['El Machete Platter','House','rice','Served on a bed of rice, then smothered in cheese sauce, with tortillas.','Platters = rice only.'],
+['Chicken & Shrimp Platter','House','rice','Served with Mexican rice, fresh lettuce, pico de gallo, and sour cream.','Platters = rice only.'],
+['Fajita Style Quesadilla','Quesadillas','none','Garnished with lettuce, sour cream and pico de gallo.','Quesadillas get salad, not rice or beans.'],
+['Cheese Quesadilla','Quesadillas','none','A flour tortilla stuffed with cheese.'],
+['Quesadilla Loca','Quesadillas','rice','Served with rice and smothered with our white cheese sauce.','The only quesadilla with rice.'],
+['Fajita Shrimp Quesadilla','Quesadillas','none','Garnished with lettuce, sour cream, and pico de gallo.'],
+['Quesadilla Asada','Quesadillas','none','Garnished with lettuce, sour cream, and pico de gallo.'],
+['Texas Quesadilla','Quesadillas','none','A flour tortilla stuffed with steak, chicken, shrimp, and cheese.'],
+['Street Tacos','Tacos','none','The menu lists only the meats (al pastor, asada, chicken, carnitas, shrimp, lengua, chorizo, tripa).'],
+['El Machete Burrito','Burritos','inside','Mexican rice, refried beans and a dash of green salsa inside.','Nothing on the side.'],
+['Burrito De Carne Asada','Burritos','both','Served with homemade Mexican rice and refried beans.','The burrito that gets them on the side.'],
+['Super Combo Burrito','Burritos','inside','Stuffed with our homemade rice, bean, sour cream and cheese.','Nothing on the side.'],
+['Burrito Tejano','Burritos','inside','Cooked with sautéed vegetables and rice, beans, smothered with white cheese sauce.','Nothing on the side.'],
+['Burrito Mojado','Burritos','inside','Stuffed with Mexican rice, refried beans, sirloin steak with sautéed onion.','Nothing on the side.'],
+['Chimichangas','Burritos','both','Served with homemade rice and beans, lettuce, sour cream and pico de gallo.'],
+['Tortas Mexicanas','Burritos','none','Served with fries.','Fries.'],
+['Spicy Enchiladas Verdes','Enchiladas','both','Served with Mexican rice, refried beans, lettuce and sour cream.'],
+['Enchiladas Locas','Enchiladas','none','Smothered with green sauce, lettuce and sour cream.','One of the four enchiladas is a bean one, but there are no sides.'],
+['Fajitas (chicken or steak)','Fajitas','both','All fajitas are served with Mexican rice, beans, lettuce, sour cream, pico de gallo and corn or flour tortillas.','Every fajita gets both.'],
+['Shrimp Fajitas','Fajitas','both','All fajitas are served with Mexican rice, beans, lettuce, sour cream, pico de gallo and tortillas.','Every fajita gets both.'],
+['Fajita Combo (for two)','Fajitas','both','All fajitas are served with Mexican rice, beans, lettuce, sour cream, pico de gallo and tortillas.','Every fajita gets both.'],
+['Parrillada Fajitas','Fajitas','both','Two Mexican salads including our homemade Mexican rice, beans, lettuce, pico de gallo, guacamole and sour cream.','Every fajita gets both.'],
+['Texas Fajitas','Fajitas','both','All fajitas are served with Mexican rice, beans, lettuce, sour cream, pico de gallo and tortillas.','Every fajita gets both.'],
+['Hawaiian Fajitas','Fajitas','both','All fajitas are served with Mexican rice, beans, lettuce, sour cream, pico de gallo and tortillas.','Every fajita gets both (the Hawaiian Chicken PLATTER is rice only).'],
+['Vegetarian Burrito','Vegetarian','inside','Filled with refried beans, topped with sautéed vegetables and cheese sauce.','Only beans inside, no rice.'],
+['Vegetarian Fajitas','Vegetarian','both','Served with Mexican rice and beans.','Every fajita gets both.'],
+['Veggie Quesadilla','Vegetarian','none','Served with lettuce, pico de gallo, and sour cream.'],
+['Spinach Burrito','Vegetarian','inside','Filled with refried beans, spinach, sautéed vegetables.','Only beans inside, no rice.'],
+['Vegetarian Chimichanga','Vegetarian','both','Served with rice and beans.','Every chimichanga gets both.'],
+['Mojarra','Mariscos','rice','Served with rice and tortillas.','Fish = rice only.'],
+['Camarones Ranchero Platter','Mariscos','rice','Served with rice, lettuce, guacamole and sour cream.','Platters = rice only.'],
+['Camarones Al Guajillo','Mariscos','rice','Served over your choice of creamy grits or white rice.','Ask: white rice or grits?'],
+['Camarones Zarandeados','Mariscos','rice','Served with white rice, fries, and fresh salad.','White rice plus fries.'],
+['Tilapia Con Camarones','Mariscos','rice','Served with white rice, fries, and fresh salad.','White rice plus fries.'],
+['Shrimp Cocktail','Mariscos','none','Served with Valentina salsa, saltine crackers, and limes.'],
+['Ceviche Campechano','Mariscos','none','Fresh shrimp & octopus marinated in homemade red sauce.'],
+['Aguachile','Mariscos','none','Fresh shrimp tossed in lime juice with our spicy green salsa.'],
+['Pollo Loco (lunch)','Lunch','rice','Served with Mexican rice, lettuce, and sour cream.','Same as dinner: rice only.'],
+['Arroz Con Pollo (lunch)','Lunch','rice','Served with Mexican rice, lettuce, and sour cream.','Same as dinner: rice only.'],
+['Lunch Fajitas','Lunch','both','Served with homemade rice and beans.'],
+['Lunch Shrimp Fajitas','Lunch','both','Served with homemade rice and beans.'],
+['Loco Burrito','Lunch','both','Served with homemade rice and beans.','On the side, not inside.'],
+['Lunch Chimichangas','Lunch','both','Served with Mexican rice and beans.'],
+['Taco Salad (lunch)','Lunch','none','Topped with lettuce, pico de gallo, and sour cream.'],
+['Taco Salad Fajita','Lunch','none','Topped with lettuce, pico de gallo, and sour cream.'],
+['Speedy Gonzales','Lunch','pick','With your choice of Mexican rice or refried beans.','Ask: rice or beans?'],
+['Huevos Rancheros','Lunch','both','Served with homemade rice and beans with tortillas.','All the egg dishes get both.'],
+['Huevos A La Mexicana','Lunch','both','Served with homemade rice, refried beans, and tortillas.','All the egg dishes get both.'],
+['Huevos Con Chorizo','Lunch','both','Served with homemade rice, refried beans, and tortillas.','All the egg dishes get both.'],
+['Special Lunch #1','Lunch','beans','One chile relleno, one crunchy taco, and guacamole salad served with beans.','The only dish with beans only.'],
+['Special Lunch #2','Lunch','both','Served with Mexican rice and beans.'],
+['Special Lunch #3','Lunch','rice','A bean burrito and a cheese enchilada. Served with homemade Mexican rice.','The bean is in the burrito, so the side is rice only.'],
+['Special Lunch #4','Lunch','pick','Served with your choice of rice or beans.','Ask: rice or beans?'],
+].map(([n,s,a,m,t])=>({n,s,a,m,t:t||''}));
+const SQL=Object.fromEntries(SQA);
+let sq={f:'all',cur:null,pick:null,study:false};
+function sqS(){return S.quiz||(S.quiz={ok:0,bad:0,streak:0,best:0,w:{},recent:[]})}
+function sqPool(){return SQ.filter(d=>sq.f==='all'||(sq.f==='lunch')===(d.s==='Lunch'))}
+function sqNext(){const Q=sqS(),P=sqPool(),rec=new Set(Q.recent.slice(-Math.min(8,P.length-1)));
+  const c=P.filter(d=>!rec.has(d.n));let tot=0;const ws=c.map(d=>{const w=1+3*(Q.w[d.n]||0);tot+=w;return w});
+  let r=Math.random()*tot,i=0;while(i<c.length-1&&(r-=ws[i])>0)i++;
+  sq.cur=c[i].n;sq.pick=null;Q.recent.push(sq.cur);Q.recent=Q.recent.slice(-12);save();
+}
+function quizView(){
+  const Q=sqS();
+  const chips=`<div class="sqchips">${[['all','All dishes'],['dinner','Dinner'],['lunch','Lunch']].map(([k,l])=>`<button data-sqf="${k}" class="${!sq.study&&sq.f===k?'on':''}">${l}</button>`).join('')}<button data-sqf="study" class="${sq.study?'on':''}">Study list</button></div>`;
+  if(sq.study)return `<div class="sq">${chips}${sqStudy()}</div>`;
+  if(!sq.cur||!sqPool().some(d=>d.n===sq.cur))sqNext();
+  const d=SQ.find(x=>x.n===sq.cur),done=sq.pick!=null,ok=done&&sq.pick===d.a;
+  const score=`<div class="sqsc"><span><b>${Q.ok}</b> right</span><span><b>${Q.bad}</b> missed</span><span>Streak <b>${Q.streak}</b>${Q.best?` · best ${Q.best}`:''}</span></div>`;
+  const btns=SQA.map(([k,l])=>`<button data-sqa="${k}" class="${done?(k===d.a?'right':k===sq.pick?'wrong':'dim'):''}" ${done?'disabled':''}>${l}</button>`).join('');
+  const fb=done?`<div class="sqfb ${ok?'ok':'no'}"><b>${ok?'Right':'Not quite: '+esc(SQL[d.a])}</b>${d.t?`<span>${esc(d.t)}</span>`:''}<q>${esc(d.m)}</q></div><button class="sqnext" data-sqn="1">Next dish</button>`:'';
+  return `<div class="sq">${chips}${score}<div class="sqcard"><small>${esc(d.s==='Lunch'?'Lunch (11 to 3, Mon to Sat)':d.s)}</small><h3>${esc(d.n)}</h3><p>What comes on the side?</p></div><div class="sqbtns">${btns}</div>${fb}<p class="fine sqsrc">Sides are from the printed menu. Dishes you miss come back more often.</p></div>`;
+}
+function sqStudy(){
+  const Q=sqS(),g=k=>SQ.filter(d=>d.a===k);
+  const li=d=>`<li>${esc(d.n)}${d.s==='Lunch'&&!/lunch/i.test(d.n)?' <small>(lunch)</small>':''}${d.t&&/black|charro|white rice|fries|grits|plantain|no rice|only one|only beans|one platter|only quesadilla|does get/i.test(d.t)?` <small>${esc(d.t)}</small>`:''}${Q.w[d.n]?' <span class="sqmiss">missed</span>':''}</li>`;
+  return `<div class="sqtip"><b>Quick rule</b>Platters, cheesy chicken (Pollo Loco, Arroz Con Pollo, Quesadilla Loca) and fish = <b>rice only</b>. Fajitas, chimichangas, pork, beef, tamales, rellenos, taquitos and egg dishes = <b>rice + beans</b>. Quesadillas, tacos, tortas and Enchiladas Locas = <b>nothing</b>. El Machete, Super Combo, Tejano and Mojado burritos have rice and beans <b>inside</b>.</div>`+
+  SQA.map(([k,l])=>{const L=g(k);return L.length?`<h4 class="sqh">${esc(l)} <span>${L.length}</span></h4><ul class="sql">${L.map(li).join('')}</ul>`:''}).join('');
+}
 function moreView(){
-  return `<div class="more"><h3>Welcome back</h3><div class="sub">El Machete Dandridge</div><div class="mode"><div>Mode</div><div class="sub">Dandridge Mode</div></div><div class="mgrid">${(HH.matches?['My order notes','Transactions',...MORE]:['My order notes',...MORE]).map(m=>`<button data-more="${esc(m)}">${esc(m)}</button>`).join('')}</div><p class="ver">Square for Restaurants · the real register runs version 7.37</p></div>`;
+  return `<div class="more"><h3>Welcome back</h3><div class="sub">El Machete Dandridge</div><div class="mode"><div>Mode</div><div class="sub">Dandridge Mode</div></div><div class="mgrid">${(HH.matches?['Rice & beans quiz','My order notes','Transactions',...MORE]:['Rice & beans quiz','My order notes',...MORE]).map(m=>`<button data-more="${esc(m)}">${esc(m)}</button>`).join('')}</div><p class="ver">Square for Restaurants · the real register runs version 7.37</p></div>`;
 }
 
 /* ---------- check pane ---------- */
@@ -713,7 +826,7 @@ function paperView(){
   <p class="fine" style="font-size:12px;color:var(--mute);margin:8px 2px">Typed word for word from your menu photos (typos kept). Page 10, the drinks page, isn't photographed yet.</p>`;
 }
 function render(){
-  const full=tab==='orders'||tab==='tx'||tab==='more'||tab==='notes'||(HH.matches&&tab==='floor');
+  const full=tab==='orders'||tab==='tx'||tab==='more'||tab==='notes'||tab==='quiz'||(HH.matches&&tab==='floor');
   $('screen').classList.toggle('hhf',HH.matches&&tab==='floor');
   $('screen').classList.toggle('full',full);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
@@ -723,7 +836,7 @@ function render(){
   $('top').innerHTML=hh?hhTop():topBar();
   const osb=document.querySelector('.cbody'),oscr=osb?osb.scrollTop:0,ocat=osb?osb.dataset.k:'';
   const cc=cur(),ni=cc.items.reduce((a,l)=>a+l.q,0);
-  $('body').innerHTML=(hh&&ctab==='menu'&&ni?`<button class="hhbar" data-ctab="check"><span>${ni} item${ni>1?'s':''} on ${cc.table?esc(cc.table):'check'}</span><b>${money(totals(cc).total)} · View check ›</b></button>`:'')+(hh&&ctab!=='menu'?`<div class="hhpane">${asideView(true)}</div>`:tab==='floor'?floorView():tab==='orders'?ordersView():tab==='tx'?txView():tab==='more'?moreView():tab==='notes'?notesView():top.search?searchView():top.kp?keypadView():hh&&cat?home()+catSheet():cat?catView():home());
+  $('body').innerHTML=(hh&&ctab==='menu'&&ni?`<button class="hhbar" data-ctab="check"><span>${ni} item${ni>1?'s':''} on ${cc.table?esc(cc.table):'check'}</span><b>${money(totals(cc).total)} · View check ›</b></button>`:'')+(hh&&ctab!=='menu'?`<div class="hhpane">${asideView(true)}</div>`:tab==='floor'?floorView():tab==='orders'?ordersView():tab==='tx'?txView():tab==='more'?moreView():tab==='notes'?notesView():tab==='quiz'?quizView():top.search?searchView():top.kp?keypadView():hh&&cat?home()+catSheet():cat?catView():home());
   if(hh&&cat&&!top.search&&!top.kp)bindSheet();
   const nsb=document.querySelector('.cbody');if(nsb&&nsb.dataset.k===ocat)nsb.scrollTop=oscr;else if(nsb)$('cpanel').classList.add('up');
   if(!full)$('aside').innerHTML=asideView();
@@ -1470,6 +1583,10 @@ document.body.addEventListener('click',e=>{
   if(d.txa){const t=S.txs.find(x=>x.id===txSel);if(d.txa==='refund'){t.refunded=true;toast('Refunded (practice)');return render()}return toast(d.txa+' (pretend)')}
   if(d.more==='Transactions'){tab='tx';return render()}
   if(d.more==='My order notes'){tab='notes';return render()}
+  if(d.more==='Rice & beans quiz'){tab='quiz';return render()}
+  if(d.sqf){if(d.sqf==='study')sq.study=!sq.study;else{sq.study=false;sq.f=d.sqf;sq.cur=null}return render()}
+  if(d.sqa){const Q=sqS(),x=SQ.find(y=>y.n===sq.cur);if(!x||sq.pick!=null)return;sq.pick=d.sqa;if(d.sqa===x.a){Q.ok++;Q.streak++;Q.best=Math.max(Q.best,Q.streak);if(Q.w[x.n])Q.w[x.n]=Math.max(0,Q.w[x.n]-1)}else{Q.bad++;Q.streak=0;Q.w[x.n]=Math.min(4,(Q.w[x.n]||0)+2)}save();return render()}
+  if(d.sqn){sqNext();render();return document.querySelector('.sq')?.scrollIntoView({block:'start'})}
   if(d.note)return showPad(d.note);
   if(d.more)return toast(d.more+' is a manager screen. Not part of the trainer.');
   switch(b.id){
@@ -1481,6 +1598,8 @@ document.body.addEventListener('click',e=>{
     case 'searchBtn':top.search=true;cat=null;group=null;render();return $('sq')?.focus();
     case 'micBtn':return micDialog();
     case 'notesBack':tab='more';return render();
+    case 'quizBack':tab='more';return render();
+    case 'sqReset':S.quiz=null;sq.cur=null;return render();
     case 'clrMarks':S.marks=[];hl=null;return render();
     case 'clrNotes':return dialog(`<h3>Delete all order notes?</h3><div class="r2"><button id="cn0">Cancel</button><button class="pri" id="cn1">Delete</button></div>`,bx=>{bx.querySelector('#cn0').onclick=close;bx.querySelector('#cn1').onclick=()=>{S.notes=[];S.marks=[];close();render()}});
     case 'logoutBtn':S.loggedOut=true;sel=-1;save();return showLogin();
